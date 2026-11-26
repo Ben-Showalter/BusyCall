@@ -159,6 +159,8 @@ data class BlockedUi(
     val peerName: String,
     val timeMillis: Long,
     val reason: BlockReason?,
+    /** Where the caller's number is from ("Ohio"), when it's a phone number. */
+    val place: Place? = null,
 )
 
 /** Call park on Asterisk-based systems (Grandstream UCM included); a per-number setting. */
@@ -327,6 +329,15 @@ interface Bridge {
     // ---- Call blocking (BusyCall's CallFilter through upstream's callFilter hook) ----
 
     fun blockMode(numberId: String): BlockMode
+
+    // ---- Ringing per number (owner, 2026-11-26): Silent switch and business hours ----
+
+    fun silent(numberId: String): Boolean
+    fun setSilent(numberId: String, on: Boolean)
+    fun businessHours(numberId: String): BusinessHours
+    fun setBusinessHours(numberId: String, hours: BusinessHours)
+    /** True when a call to this number would ring silently right now (RingRule). */
+    fun ringsSilently(numberId: String): Boolean
     fun setBlockMode(numberId: String, mode: BlockMode)
     /** Blocked calls, newest first. */
     fun blockedCalls(limit: Int): List<BlockedUi>

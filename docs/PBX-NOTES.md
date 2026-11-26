@@ -61,3 +61,8 @@ caller may be far from that address, which is why the call screen says "Tell the
 BusyCall's blocking rejects a call the way upstream does: SIP calls get "486 Busy Here", SIM calls
 are declined. Whether the caller then reaches voicemail is the phone system's or carrier's busy
 setting. Grandstream UCM: Extension › (Features) Call Forward Busy, or voicemail on busy.
+
+## Ringtone for phone (SIM) calls
+While BusyCall is the phone's dialer, it rings SIM calls itself (so blocked calls never ring),
+with the app's ringtone, the same as VoIP calls. Silent numbers and business hours apply to SIM
+calls too.

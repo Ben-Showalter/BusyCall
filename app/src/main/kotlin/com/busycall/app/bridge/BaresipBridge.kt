@@ -44,6 +44,11 @@ object BaresipBridge : Bridge {
     init {
         // BusyCall's call blocking, asked by upstream for every incoming call (UPSTREAM.md).
         BaresipService.callFilter = { aor, peerUri, callerName -> filterCall(aor, peerUri, callerName) }
+        // Silent switch and business hours: upstream asks before it starts ringing (UPSTREAM.md).
+        BaresipService.ringFilter = { aor ->
+            BaresipService.instance?.let { Prefs.init(it) }
+            ringsSilently(aor)
+        }
     }
 
     private fun filterCall(aor: String, peerUri: String, callerName: String): Boolean {
@@ -718,6 +723,13 @@ object BaresipBridge : Bridge {
 
     override fun blockMode(numberId: String): BlockMode = BlockMode.of(Prefs.blockMode(numberId))
 
+    override fun silent(numberId: String): Boolean = Prefs.silent(numberId)
+    override fun setSilent(numberId: String, on: Boolean) = Prefs.setSilent(numberId, on)
+    override fun businessHours(numberId: String): BusinessHours = BusinessHours.decode(Prefs.hours(numberId))
+    override fun setBusinessHours(numberId: String, hours: BusinessHours) = Prefs.setHours(numberId, hours.encode())
+    override fun ringsSilently(numberId: String): Boolean =
+        RingRule.silent(silent(numberId), businessHours(numberId), java.time.LocalDateTime.now())
+
     override fun setBlockMode(numberId: String, mode: BlockMode) =
         Prefs.setBlockMode(numberId, if (mode == BlockMode.Off) null else mode.key)
 
@@ -734,6 +746,7 @@ object BaresipBridge : Bridge {
                     ?: if (ua != null) Utils.friendlyUri(b.peerUri, ua.account) else Utils.uriUserPart(b.peerUri),
                 timeMillis = b.timeStamp,
                 reason = BlockReason.of(Prefs.blockReason(CallFilter.keyOf(b.peerUri))),
+                place = placeOf(b.peerUri),
             )
         }
     }

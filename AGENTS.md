@@ -219,6 +219,11 @@ The full key table is `PLAN.md §3.1`. In code:
   call screens. `CALL_PHONE` / `READ_PHONE_STATE` are asked only at that moment.
   Never write SIM call handling of our own, and always offer the way back
   (Android's default-apps screen).
+- **Silent switch and business hours per number** (owner, 2026-11-26), Phone (SIM) included:
+  outside the hours, or with the switch on, calls **ring silently** (Incoming screen and log as
+  usual). No exceptions. The rule is `bridge/RingRule` (pure, tested); upstream asks through
+  its `ringFilter` hook before `startRinging()` (UPSTREAM.md). Upstream rings SIM calls too
+  (`IN_CALL_SERVICE_RINGING`), so a blocked SIM call never rings.
 - **Emergency numbers** (owner, 2026-11-20) go out on the phone network, never through
   Call from… or ★. Only with **no cell service at all** do they go out over a connected VoIP
   number, at once, with "Tell them where you are" on screen. The rule is
@@ -266,8 +271,9 @@ The full key table is `PLAN.md §3.1`. In code:
 Mostly upstream's job. What the UI must do:
 
 - Incoming call: full-screen intent over a closed flip and the lock screen
-  (guide §5 `USE_FULL_SCREEN_INTENT`); post a one-line outer-display card on
-  Kyocera ("Anna Becker · Office").
+  (guide §5 `USE_FULL_SCREEN_INTENT`); a one-line outer-display card on
+  Kyocera ("Anna Becker · Office"): `ui/OuterDisplay`, ported from MatChat's working
+  cover notifier (guide platform.md), only while the call rings.
 - Don't show a ringing screen for a call that already ended; show it as missed.
 - Earpiece by default. Speaker is a button, an Options item and the outer
   Speaker key.

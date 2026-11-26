@@ -133,6 +133,9 @@ class IncomingCallActivity : FlipBaseActivity() {
             return
         }
         to.text = getString(R.string.bc_call_to, call.numberLabel)
+        // Silent switch or outside business hours: no ringtone, so say so (owner, 2026-11-26).
+        findViewById<TextView>(R.id.bc_title).text = if (call.numberId.isNotEmpty() && Bridges.current.ringsSilently(call.numberId))
+            getString(R.string.bc_incoming_silent, getString(R.string.bc_incoming_title)) else getString(R.string.bc_incoming_title)
         name.text = call.peerName
         val shownNumber = CallText.number(call.peerUri)
         number.text = if (shownNumber == call.peerName) "" else shownNumber

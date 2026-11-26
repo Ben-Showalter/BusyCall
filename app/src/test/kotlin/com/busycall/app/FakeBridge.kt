@@ -80,6 +80,14 @@ class FakeBridge(
     val blockedList = mutableListOf<com.busycall.app.bridge.BlockedUi>()
     val allowedCallers = mutableListOf<String>()
     val blockedCallers = mutableListOf<String>()
+    val silentNumbers = mutableSetOf<String>()
+    val hours = mutableMapOf<String, com.busycall.app.bridge.BusinessHours>()
+    var now: java.time.LocalDateTime = java.time.LocalDateTime.of(2026, 11, 26, 10, 0)
+    override fun silent(numberId: String) = numberId in silentNumbers
+    override fun setSilent(numberId: String, on: Boolean) { if (on) silentNumbers.add(numberId) else silentNumbers.remove(numberId) }
+    override fun businessHours(numberId: String) = hours[numberId] ?: com.busycall.app.bridge.BusinessHours()
+    override fun setBusinessHours(numberId: String, hours: com.busycall.app.bridge.BusinessHours) { this.hours[numberId] = hours }
+    override fun ringsSilently(numberId: String) = com.busycall.app.bridge.RingRule.silent(silent(numberId), businessHours(numberId), now)
     override fun blockMode(numberId: String) = blockModes[numberId] ?: com.busycall.app.bridge.BlockMode.Off
     override fun setBlockMode(numberId: String, mode: com.busycall.app.bridge.BlockMode) { blockModes[numberId] = mode }
     override fun blockedCalls(limit: Int) = blockedList.take(limit)

@@ -175,6 +175,58 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
+            <!-- Ringing (editing only): Rings / Silent, OK switches it. -->
+            <LinearLayout
+                android:id="@+id/bc_setup_ring"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:minHeight="@dimen/bc_row_min_height"
+                android:background="@drawable/bc_focus_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingStart="@dimen/bc_gutter"
+                android:paddingEnd="@dimen/bc_gutter">
+
+                <TextView style="@style/BcText.Meta" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/bc_field_ring" />
+                <TextView
+                    android:id="@+id/bc_setup_ring_value"
+                    style="@style/BcText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- Business hours (editing only): opens the hours menu. -->
+            <LinearLayout
+                android:id="@+id/bc_setup_hours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:minHeight="@dimen/bc_row_min_height"
+                android:background="@drawable/bc_focus_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusableInTouchMode="false"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingStart="@dimen/bc_gutter"
+                android:paddingEnd="@dimen/bc_gutter">
+
+                <TextView style="@style/BcText.Meta" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/bc_hours_title" />
+                <TextView
+                    android:id="@+id/bc_setup_hours_value"
+                    style="@style/BcText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
             <!-- Network help (NAT) for call audio: a row that opens a menu (Off / STUN / ICE). -->
             <LinearLayout
                 android:id="@+id/bc_setup_nat"

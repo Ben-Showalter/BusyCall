@@ -16,6 +16,8 @@ object Prefs {
     private const val KEY_PARK = "park_number:"
     private const val KEY_BLOCK_MODE = "block_mode:"
     private const val KEY_BLOCK_REASON = "block_reason:"
+    private const val KEY_SILENT = "silent:"
+    private const val KEY_HOURS = "hours:"
     const val LIST_ALLOWED = "callers_allowed"
     const val LIST_BLOCKED = "callers_blocked"
 
@@ -56,6 +58,22 @@ object Prefs {
     fun setBlockMode(aor: String, key: String?) {
         val p = app?.let { prefs(it) } ?: return
         p.edit().apply { if (key == null) remove(KEY_BLOCK_MODE + aor) else putString(KEY_BLOCK_MODE + aor, key) }.apply()
+    }
+
+    /** The number's Silent switch (owner, 2026-11-26). */
+    fun silent(aor: String): Boolean = app?.let { prefs(it) }?.getBoolean(KEY_SILENT + aor, false) ?: false
+
+    fun setSilent(aor: String, on: Boolean) {
+        val p = app?.let { prefs(it) } ?: return
+        p.edit().apply { if (on) putBoolean(KEY_SILENT + aor, true) else remove(KEY_SILENT + aor) }.apply()
+    }
+
+    /** The number's business hours, as `BusinessHours.encode()`; null = never set. */
+    fun hours(aor: String): String? = app?.let { prefs(it) }?.getString(KEY_HOURS + aor, null)
+
+    fun setHours(aor: String, encoded: String?) {
+        val p = app?.let { prefs(it) } ?: return
+        p.edit().apply { if (encoded == null) remove(KEY_HOURS + aor) else putString(KEY_HOURS + aor, encoded) }.apply()
     }
 
     /** Your allowed or blocked callers ([LIST_ALLOWED] / [LIST_BLOCKED]), as CallFilter keys. */

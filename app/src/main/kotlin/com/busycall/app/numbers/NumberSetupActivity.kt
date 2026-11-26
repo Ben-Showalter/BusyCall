@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import com.busycall.app.bridge.BlockMode
+import com.busycall.app.bridge.Bridges
 import com.busycall.app.bridge.NatMode
 import com.busycall.app.bridge.NumberDraft
 import com.busycall.app.bridge.PlusRule
@@ -18,6 +19,7 @@ import com.busycall.app.bridge.Transport
 import com.busycall.app.keys.KeyRouter
 import com.busycall.app.keys.LogicalKey
 import com.busycall.app.ui.BlockMenu
+import com.busycall.app.ui.RingMenus
 import com.busycall.app.ui.FlipBaseActivity
 import com.busycall.app.ui.MenuItem
 import com.busycall.app.ui.Menus
@@ -106,6 +108,7 @@ class NumberSetupActivity : FlipBaseActivity() {
         findViewById<View>(R.id.bc_setup_transport).setOnClickListener { chooseTransport() }
         findViewById<View>(R.id.bc_setup_plus).setOnClickListener { choosePlusRule() }
         findViewById<View>(R.id.bc_setup_nat).setOnClickListener { chooseNat() }
+        editId?.let { id -> showRingRows(id) }
         findViewById<View>(R.id.bc_setup_block).setOnClickListener {
             BlockMenu.show(this) { mode ->
                 blockMode = mode
@@ -285,5 +288,24 @@ class NumberSetupActivity : FlipBaseActivity() {
         field.requestFocus()
         // The message sits at the top and may be scrolled away from the field: say it once more.
         Toast.makeText(this, error.text, Toast.LENGTH_LONG).show()
+    }
+
+    /** Ringing and Business hours act at once on a saved number (owner, 2026-11-26). */
+    private fun showRingRows(id: String) {
+        val ring = findViewById<View>(R.id.bc_setup_ring)
+        val hours = findViewById<View>(R.id.bc_setup_hours)
+        fun refresh() {
+            val bridge = Bridges.current
+            findViewById<TextView>(R.id.bc_setup_ring_value).setText(if (bridge.silent(id)) R.string.bc_ring_off else R.string.bc_ring_on)
+            findViewById<TextView>(R.id.bc_setup_hours_value).text = RingMenus.summary(this, bridge.businessHours(id))
+        }
+        ring.visibility = View.VISIBLE
+        hours.visibility = View.VISIBLE
+        refresh()
+        ring.setOnClickListener {
+            Bridges.current.setSilent(id, !Bridges.current.silent(id))
+            refresh()
+        }
+        hours.setOnClickListener { RingMenus.showHours(this, id) { refresh() } }
     }
 }

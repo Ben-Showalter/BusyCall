@@ -24,10 +24,14 @@ data class NumbersRow(
     val status: NumberStatus,
     val isDefault: Boolean,
     val problem: NumberProblem? = null,
+    /** Silent switch on (owner, 2026-11-26). */
+    val silent: Boolean = false,
+    /** Calls ring silently right now: the switch, or outside business hours. */
+    val silentNow: Boolean = false,
 )
 
 /** What a number's menu offers, in order. */
-enum class NumberAction { Edit, MakeDefault, Retry, Delete }
+enum class NumberAction { Edit, Silence, BusinessHours, MakeDefault, Retry, Delete }
 
 /** What pasting a setup link led to. */
 sealed class PasteOutcome {
@@ -44,13 +48,16 @@ class NumbersViewModel(private val bridge: Bridge = Bridges.current) {
     fun state(hasTelephony: Boolean): NumbersState = NumbersState(
         running = bridge.isRunning(),
         numbers = if (bridge.isRunning()) bridge.numbers().map {
-            NumbersRow(it.id, it.label, it.number, it.server, it.transport, it.status, it.isDefault, it.problem)
+            NumbersRow(it.id, it.label, it.number, it.server, it.transport, it.status, it.isDefault, it.problem,
+                silent = bridge.silent(it.id), silentNow = bridge.ringsSilently(it.id))
         } else emptyList(),
         showSim = hasTelephony,
     )
 
     fun actionsFor(row: NumbersRow): List<NumberAction> = buildList {
         add(NumberAction.Edit)
+        add(NumberAction.Silence)
+        add(NumberAction.BusinessHours)
         if (!row.isDefault) add(NumberAction.MakeDefault)
         if (row.status == NumberStatus.NoConnection || row.status == NumberStatus.Connecting) add(NumberAction.Retry)
         add(NumberAction.Delete)
@@ -58,7 +65,8 @@ class NumbersViewModel(private val bridge: Bridge = Bridges.current) {
 
     fun perform(action: NumberAction, row: NumbersRow) {
         when (action) {
-            NumberAction.Edit -> {} // the screen opens Number setup
+            NumberAction.Edit, NumberAction.BusinessHours -> {} // the screen opens Number setup / the hours menu
+            NumberAction.Silence -> bridge.setSilent(row.id, !row.silent)
             NumberAction.MakeDefault -> bridge.setDefault(row.id)
             NumberAction.Retry -> bridge.retry(row.id)
             NumberAction.Delete -> bridge.deleteNumber(row.id)

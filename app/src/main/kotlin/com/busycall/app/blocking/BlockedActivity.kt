@@ -40,12 +40,12 @@ class BlockedActivity : FlipBaseActivity() {
             bind = { row, item ->
                 Rows.setText(row.findViewById(R.id.bc_row_title), item.item.peerName)
                 val subtitle = row.findViewById<TextView>(R.id.bc_row_subtitle)
-                Rows.setText(subtitle, getString(
-                    R.string.bc_blocked_line,
-                    Words.blockReason(this, item.item.reason),
-                    getString(R.string.bc_recent_to, item.item.numberLabel),
-                    Words.time(this, item.time),
-                ))
+                val why = Words.blockReason(this, item.item.reason)
+                val to = getString(R.string.bc_recent_to, item.item.numberLabel)
+                val time = Words.time(this, item.time)
+                Rows.setText(subtitle, item.item.place?.let {
+                    getString(R.string.bc_blocked_line_place, why, it.name, to, time)
+                } ?: getString(R.string.bc_blocked_line, why, to, time))
                 Rows.tone(subtitle, RowTone.Muted)
                 Rows.setText(row.findViewById(R.id.bc_row_trailing), null)
             },

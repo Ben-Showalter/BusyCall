@@ -24,6 +24,7 @@ import com.busycall.app.ui.MenuItem
 import com.busycall.app.ui.Menus
 import com.busycall.app.ui.RowTone
 import com.busycall.app.ui.Rows
+import com.busycall.app.ui.RingMenus
 import com.busycall.app.ui.Words
 import com.tutpro.baresip.R
 
@@ -93,7 +94,7 @@ class NumbersActivity : FlipBaseActivity() {
             if (state.showSim) add(Entry.Sim)
             add(Entry.Add)
         }
-        Rows.fill(list, entries) { row, title, subtitle, _, entry ->
+        Rows.fill(list, entries) { row, title, subtitle, trailing, entry ->
             when (entry) {
                 is Entry.Number -> {
                     val n = entry.row
@@ -105,6 +106,13 @@ class NumbersActivity : FlipBaseActivity() {
                         R.string.bc_number_details, n.server, Words.transport(this, n.transport), Words.status(this, n.status),
                     ))
                     Rows.tone(subtitle, if (n.problem != null) RowTone.Alert else Words.statusTone(n.status))
+                    // Rings silently now: the switch ("Silent") or outside business hours ("Closed").
+                    Rows.setText(trailing, when {
+                        n.silent -> getString(R.string.bc_ring_silent_now)
+                        n.silentNow -> getString(R.string.bc_ring_closed_now)
+                        else -> null
+                    })
+                    Rows.tone(trailing, RowTone.Muted)
                     row.setOnClickListener { showNumberMenu(n) }
                 }
                 Entry.Sim -> {
@@ -116,13 +124,14 @@ class NumbersActivity : FlipBaseActivity() {
                         R.string.bc_sim_blocking_line, Words.blockMode(this, Bridges.current.blockMode(sim.id)),
                     ))
                     Rows.tone(subtitle, RowTone.Muted)
-                    row.setOnClickListener {
-                        if (sim == null) openPhoneDialer() else com.busycall.app.ui.BlockMenu.show(this) { mode ->
-                            Bridges.current.setBlockMode(sim.id, mode)
-                            lastState = null
-                            tick.run()
-                        }
-                    }
+                    Rows.setText(trailing, when {
+                        sim == null -> null
+                        Bridges.current.silent(sim.id) -> getString(R.string.bc_ring_silent_now)
+                        Bridges.current.ringsSilently(sim.id) -> getString(R.string.bc_ring_closed_now)
+                        else -> null
+                    })
+                    Rows.tone(trailing, RowTone.Muted)
+                    row.setOnClickListener { if (sim == null) openPhoneDialer() else showSimMenu(sim.id) }
                 }
                 Entry.Add -> {
                     Rows.setText(title, getString(R.string.bc_numbers_add))
@@ -139,9 +148,27 @@ class NumbersActivity : FlipBaseActivity() {
         }
     }
 
+    /** Phone (SIM), while BusyCall is the phone's dialer: Block calls · Silence · Business hours. */
+    private fun showSimMenu(simId: String) {
+        val refresh = { lastState = null; tick.run() }
+        Menus.show(this, getString(R.string.bc_sim_title), listOf(
+            MenuItem(getString(R.string.bc_sim_menu_block), Words.blockMode(this, Bridges.current.blockMode(simId))) {
+                com.busycall.app.ui.BlockMenu.show(this) { mode ->
+                    Bridges.current.setBlockMode(simId, mode)
+                    refresh()
+                }
+            },
+            RingMenus.silentItem(this, simId, refresh),
+            RingMenus.hoursItem(this, simId, refresh),
+        ))
+    }
+
     private fun showNumberMenu(row: NumbersRow) {
+        val refresh = { lastState = null; tick.run() }
         val items = viewModel.actionsFor(row).map { action ->
             when (action) {
+                NumberAction.Silence -> RingMenus.silentItem(this, row.id, refresh)
+                NumberAction.BusinessHours -> RingMenus.hoursItem(this, row.id, refresh)
                 NumberAction.Edit -> MenuItem(getString(R.string.bc_number_edit)) {
                     startActivity(Intent(this, NumberSetupActivity::class.java).putExtra(DraftExtras.EXTRA_EDIT_ID, row.id))
                 }

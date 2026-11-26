@@ -45,9 +45,15 @@ Home **is** the call log (owner, 2026-11-20); there is no separate Call log scre
   default) with a status dot and `server · connection · status` (the S10 reason instead, in red,
   while it can't connect); **Phone (SIM)** "Opens the
   phone's dialer" (only with telephony); **+ Add a number**.
-- **OK on a number:** menu Edit · Make default ★ (not on the default) · Retry (when not
-  registered) · Delete (confirm).
-- **OK on Phone (SIM):** the phone's dialer (`ACTION_DIAL`), nothing else.
+- **OK on a number:** menu Edit · **Silence calls / Ring again** · **Business hours…** ·
+  Make default ★ (not on the default) · Retry (when not registered) · Delete (confirm).
+  On the right of the row: **Silent** (switch on) or **Closed** (outside business hours).
+- **OK on Phone (SIM):** the phone's dialer (`ACTION_DIAL`); while BusyCall is the phone's
+  dialer, a menu: Block calls… · Silence calls / Ring again · Business hours….
+- **Silent / business hours** (owner, 2026-11-26): a silent call still opens the Incoming screen
+  ("Silent · Incoming call") and is logged, with no ringtone or vibration. **Business hours…**:
+  Turn on/off ("Outside these hours, calls ring silently") · Days (7 days, OK ticks, Done) ·
+  Opens 9:00 · Closes 17:00 (half-hour list); overnight hours allowed. No exceptions.
 - **+ Add a number:** menu "Add a number", each row with an icon and a grey hint:
   ✎ Type it in "Server, extension, password" · 🔗 Paste setup link "Copied from a text or
   email" · ▦ Scan QR setup code "Uses the camera" (only on phones with a camera).
@@ -85,6 +91,8 @@ Home **is** the call log (owner, 2026-11-20); there is no separate Call log scre
 - **Options:** Change details.
 
 ## S8 Number setup (`numbers/NumberSetupActivity`)
+- When editing a saved number, also **Ringing** (Rings / Silent, OK switches it at once) and
+  **Business hours** (Off / Mon–Fri 9:00–17:00, OK opens the hours menu).
 - **Fields:** Name, Server (`*` types a dot), Port, Extension or username, Password,
   Connection (row → menu UDP/TCP/TLS), **Numbers starting with +** (row → menu: Drop the + (default),
   Keep the +, Replace + with… a digit prefix such as 011), **Network help (NAT)** (row → menu: Off (default), STUN, ICE;
@@ -164,7 +172,8 @@ Home **is** the call log (owner, 2026-11-20); there is no separate Call log scre
   Options › Allow contacts".
 
 ## Blocked calls (`blocking/BlockedActivity`) — Home › Options › Blocked calls
-- **Shows:** each blocked call, newest first: name/number / `reason · to <number> · <time>`
+- **Shows:** each blocked call, newest first: name/number / `reason · Ohio · to <number> · <time>`
+  (where the number is from, when known)
   (Spam, Hidden number, Fake number, Your blocked list, Not in contacts). "No blocked calls." when empty.
 - **OK:** Unblock (this caller always rings from now on) · Call back · Delete.
 - A blocked call doesn't ring, isn't a missed call, and has no notification (upstream may show a

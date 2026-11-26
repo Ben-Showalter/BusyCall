@@ -346,6 +346,8 @@
     <string name="bc_blocked_empty">No blocked calls.</string>
     <!-- A blocked call. %1$s why, %2$s "to Office", %3$s when. -->
     <string name="bc_blocked_line">%1$s · %2$s · %3$s</string>
+    <!-- A blocked call with where the number is from. %1$s why, %2$s "Ohio", %3$s "to Office", %4$s when. -->
+    <string name="bc_blocked_line_place">%1$s · %2$s · %3$s · %4$s</string>
     <string name="bc_blocked_unblock">Unblock</string>
     <string name="bc_blocked_unblock_sub">This caller always rings from now on</string>
     <string name="bc_blocked_unblocked">Unblocked. Calls from this number will ring.</string>
@@ -441,4 +443,36 @@
     <string name="bc_settings_key_log_screen">screen</string>
     <string name="bc_settings_key_log_service">Stay ready</string>
     <string name="bc_settings_key_log_empty">During a call press Clear, then END, then come back here</string>
+
+    <!-- Ringing per number (owner, 2026-11-26): a Silent switch and business hours. -->
+    <string name="bc_ring_silence">Silence calls</string>
+    <string name="bc_ring_silence_sub">Calls still show, without a sound</string>
+    <string name="bc_ring_again">Ring again</string>
+    <string name="bc_ring_again_sub">Calls to this number are silent now</string>
+    <!-- Numbers row, right side: this number rings silently now. -->
+    <string name="bc_ring_silent_now">Silent</string>
+    <!-- Numbers row, right side: outside business hours now. -->
+    <string name="bc_ring_closed_now">Closed</string>
+    <string name="bc_field_ring">Ringing</string>
+    <string name="bc_ring_on">Rings</string>
+    <string name="bc_ring_off">Silent</string>
+    <!-- On the Incoming screen, before the title, for a call that rings silently. -->
+    <string name="bc_incoming_silent">Silent · %1$s</string>
+    <string name="bc_hours_title">Business hours</string>
+    <string name="bc_hours_rule">Outside these hours, calls ring silently</string>
+    <string name="bc_hours_turn_on">Turn on</string>
+    <string name="bc_hours_turn_off">Turn off</string>
+    <string name="bc_hours_days">Days</string>
+    <string name="bc_hours_done">Done</string>
+    <!-- %1$s = "9:00". -->
+    <string name="bc_hours_opens">Opens %1$s</string>
+    <string name="bc_hours_closes">Closes %1$s</string>
+    <string name="bc_hours_opens_title">Opens at</string>
+    <string name="bc_hours_closes_title">Closes at</string>
+    <string name="bc_hours_off">Off</string>
+    <!-- %1$s = "Mon–Fri", %2$s = "9:00", %3$s = "17:00". -->
+    <string name="bc_hours_summary">%1$s %2$s–%3$s</string>
+    <string name="bc_hours_no_days">No days</string>
+    <string name="bc_hours_every_day">Every day</string>
+    <string name="bc_sim_menu_block">Block calls…</string>
 </resources>

@@ -88,8 +88,19 @@ class ViewModelsTest {
     @Test fun `number menu offers what makes sense`() {
         val vm = NumbersViewModel(FakeBridge(numbers = mutableListOf(office, school)))
         val rows = vm.state(hasTelephony = true).numbers
-        assertEquals(listOf(NumberAction.Edit, NumberAction.Delete), vm.actionsFor(rows[0]))
-        assertEquals(listOf(NumberAction.Edit, NumberAction.MakeDefault, NumberAction.Retry, NumberAction.Delete), vm.actionsFor(rows[1]))
+        val ring = listOf(NumberAction.Silence, NumberAction.BusinessHours)
+        assertEquals(listOf(NumberAction.Edit) + ring + NumberAction.Delete, vm.actionsFor(rows[0]))
+        assertEquals(listOf(NumberAction.Edit) + ring + listOf(NumberAction.MakeDefault, NumberAction.Retry, NumberAction.Delete), vm.actionsFor(rows[1]))
+    }
+
+    @Test fun `silence switches a number and the row shows it`() {
+        val bridge = FakeBridge(numbers = mutableListOf(office))
+        val vm = NumbersViewModel(bridge)
+        vm.perform(NumberAction.Silence, vm.state(false).numbers[0])
+        assertTrue(vm.state(false).numbers[0].silent)
+        assertTrue(vm.state(false).numbers[0].silentNow)
+        vm.perform(NumberAction.Silence, vm.state(false).numbers[0])
+        assertFalse(vm.state(false).numbers[0].silentNow)
     }
 
     @Test fun `number actions reach the bridge`() {

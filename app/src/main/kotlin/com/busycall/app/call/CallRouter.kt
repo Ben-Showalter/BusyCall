@@ -11,6 +11,8 @@ import com.busycall.app.bridge.CallState
 import com.busycall.app.dialer.DialerActivity
 import com.busycall.app.home.HomeActivity
 import com.busycall.app.ui.CallScreens
+import com.busycall.app.ui.CoverText
+import com.busycall.app.ui.OuterDisplay
 
 /**
  * Sends upstream's call events to BusyCall's screens.
@@ -92,8 +94,13 @@ object CallRouter {
      */
     @JvmStatic
     fun onIncomingCall(context: Context, callp: Long, bridge: Bridge = Bridges.current) {
-        // Only BusyCall's own (SIP) calls; Phone (SIM) calls stay with the phone (PLAN §5.2).
-        if (bridge.calls().none { it.id == callp && it.state == CallState.Ringing }) return
+        // BusyCall's calls: SIP, and Phone (SIM) while BusyCall is the phone's dialer.
+        val call = bridge.calls().firstOrNull { it.id == callp && it.state == CallState.Ringing } ?: return
+        // Kyocera's outer display: who's calling, on which number, while it rings (AGENTS §8).
+        val silent = call.numberId.isNotEmpty() && bridge.ringsSilently(call.numberId)
+        OuterDisplay.showRinging(context, callp, CoverText.line(
+            call.peerName, call.numberLabel, if (silent) context.getString(com.tutpro.baresip.R.string.bc_ring_silent_now) else null,
+        ))
         if (Build.VERSION.SDK_INT >= 29 && !Settings.canDrawOverlays(context)) return
         val intent = Intent(context, IncomingCallActivity::class.java)
             .putExtra(EXTRA_CALL_ID, callp)
