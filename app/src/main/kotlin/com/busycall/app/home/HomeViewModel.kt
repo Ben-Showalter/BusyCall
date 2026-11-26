@@ -18,6 +18,12 @@ class HomeViewModel(
 ) {
     var permissionsDenied = false
 
+    /** Home's cached log (HomeCache), shown while the phone service starts. */
+    var startupLog: List<RecentUi> = emptyList()
+
+    /** The live log last read from upstream (empty until the service runs): what Home caches. */
+    val liveLog: List<RecentUi> get() = cachedRecents
+
     // The call log, re-read from upstream only when its version changes (it's 200 entries).
     private var cachedVersion: Long? = null
     private var cachedRecents: List<RecentUi> = emptyList()
@@ -33,9 +39,14 @@ class HomeViewModel(
 
     fun state(): HomeState {
         if (permissionsDenied) return HomeState(problem = HomeProblem.PermissionsDenied)
-        if (!bridge.isRunning()) return HomeState(problem = HomeProblem.Starting)
         val nowMillis = now()
         val zoneId = zone()
+        if (!bridge.isRunning()) {
+            // Starting: show the cached log at once (guide §6), the live one replaces it.
+            return HomeState(problem = HomeProblem.Starting, calls = startupLog.map {
+                HomeCallRow(it, TimeText.label(it.timeMillis, nowMillis, zoneId))
+            })
+        }
         val numbers = bridge.numbers()
         return HomeState(
             trouble = numbers.filter { it.status == NumberStatus.NoConnection }.map {

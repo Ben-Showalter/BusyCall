@@ -27,6 +27,10 @@ Home **is** the call log (owner, 2026-11-20); there is no separate Call log scre
   for a refused password, else retries. No numbers at all: one "+ Add a number" row.
 - **Problems:** "Starting the phone service…" until baresip is up; if permissions were refused,
   a plain message and **Retry**.
+- **Fast start** (owner, 2026-11-26): Home draws first, then starts the phone service. Until the
+  service is up it shows the log it last showed (its own cache, `home/HomeCache`) under
+  "Starting the phone service…"; OK/CALL on a row then just says it's starting. Logcat gets one
+  `BusyCall  Start: first frame … service ready … log shown …` line per start.
 - **Keys:** 0–9 `*` `#` open the Dialer (S2) with that digit. **OK on a call → Call details.
   CALL, or holding OK, calls back** from the number the call was on (no picker).
 - **Options:** Contacts · Blocked calls · Numbers · Classic screens (temporary) · Settings.

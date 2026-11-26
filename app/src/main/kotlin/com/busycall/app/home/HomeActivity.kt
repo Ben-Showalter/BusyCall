@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Choreographer
 import android.view.View
 import android.view.LayoutInflater
 import android.widget.ImageView
@@ -17,6 +18,7 @@ import com.busycall.app.bridge.CallDirection
 import com.busycall.app.bridge.NumberProblem
 import com.busycall.app.bridge.NumberStatus
 import com.busycall.app.bridge.Bridge
+import com.busycall.app.bridge.RecentUi
 import com.busycall.app.call.Calling
 import com.busycall.app.calllog.CallDetailsActivity
 import com.busycall.app.data.Prefs
@@ -34,6 +36,8 @@ import com.busycall.app.ui.RowTone
 import com.busycall.app.ui.Rows
 import com.busycall.app.ui.Words
 import com.tutpro.baresip.R
+import java.io.File
+import java.util.concurrent.Executors
 
 /**
  * Home (PLAN.md S1) is the call log (owner, 2026-11-20): every call, newest first, with a green or
@@ -57,8 +61,11 @@ class HomeActivity : FlipBaseActivity() {
     private val tick = object : Runnable {
         override fun run() {
             handleContacts()
-            render(viewModel.state())
-            if (resumed) handler.postDelayed(this, REFRESH_MS)
+            val state = viewModel.state()
+            render(state)
+            afterRender(state)
+            // Quick checks while the phone service starts, so the live log shows as soon as it's up.
+            if (resumed) handler.postDelayed(this, if (state.problem == HomeProblem.Starting) STARTING_MS else REFRESH_MS)
         }
     }
 
@@ -89,9 +96,53 @@ class HomeActivity : FlipBaseActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
-        if (!viewModel.permissionsDenied && !Bridges.current.isRunning()) Bridges.current.startService(this)
+        loadCacheOnce()
+        // Draw Home first, then start the phone service: its start runs on the main thread
+        // (upstream), so starting it before the first frame left the screen blank for a second.
+        Choreographer.getInstance().postFrameCallback {
+            StartTiming.firstFrame()
+            handler.post {
+                if (!viewModel.permissionsDenied && !Bridges.current.isRunning()) Bridges.current.startService(this)
+            }
+        }
         handler.removeCallbacks(tick)
         tick.run()
+    }
+
+    private var cacheLoaded = false
+    private var savedLog: List<RecentUi>? = null
+    private val io = Executors.newSingleThreadExecutor()
+
+    /** The last log Home showed (HomeCache), read off the main thread, shown while starting. */
+    private fun loadCacheOnce() {
+        if (cacheLoaded) return
+        cacheLoaded = true
+        val file = File(filesDir, HomeCache.FILE)
+        io.execute {
+            val cached = try { HomeCache.decode(if (file.exists()) file.readText() else null) } catch (e: Exception) { emptyList() }
+            handler.post {
+                viewModel.startupLog = cached
+                if (resumed) { handler.removeCallbacks(tick); tick.run() }
+            }
+        }
+    }
+
+    /** Saves the live log for the next start whenever it changed; times the start once. */
+    private fun afterRender(state: HomeState) {
+        if (state.problem != null) return
+        StartTiming.serviceReady()
+        val live = viewModel.liveLog
+        if (live === savedLog) return
+        savedLog = live
+        StartTiming.logShown()
+        val text = HomeCache.encode(live)
+        val file = File(filesDir, HomeCache.FILE)
+        io.execute { try { file.writeText(text) } catch (e: Exception) { /* next time */ } }
+    }
+
+    override fun onDestroy() {
+        io.shutdown()
+        super.onDestroy()
     }
 
     override fun onPause() {
@@ -163,6 +214,7 @@ class HomeActivity : FlipBaseActivity() {
 
     /** From the number the call was on, no picker (AGENTS §6); emergency numbers follow their rule. */
     private fun callBack(row: HomeCallRow) {
+        if (!startedOrSay()) return
         val (fromId, dial) = viewModel.callBackTarget(row)
         Calling.start(this, dial, row.recent.peerName, held = false, callBackFrom = fromId)
     }
@@ -194,7 +246,7 @@ class HomeActivity : FlipBaseActivity() {
     /** OK or a tap on a row. */
     private fun open(item: HomeItem) {
         when (item) {
-            is HomeItem.Call -> CallDetailsActivity.open(this, item.row.recent)
+            is HomeItem.Call -> if (startedOrSay()) CallDetailsActivity.open(this, item.row.recent)
             HomeItem.AddNumber -> startActivity(Intent(this, NumbersActivity::class.java))
             is HomeItem.Trouble -> {
                 val n = item.row
@@ -268,6 +320,13 @@ class HomeActivity : FlipBaseActivity() {
         } ?: getString(R.string.bc_recent_line_short, onNumber, time)
     }
 
+    /** The cached log is on screen before the service runs: say so instead of acting. */
+    private fun startedOrSay(): Boolean {
+        if (Bridges.current.isRunning()) return true
+        Toast.makeText(this, R.string.bc_home_starting, Toast.LENGTH_SHORT).show()
+        return false
+    }
+
     private fun showMessage(text: String?, retryVisible: Boolean) {
         message.text = text ?: ""
         message.visibility = if (text == null) View.GONE else View.VISIBLE
@@ -276,6 +335,7 @@ class HomeActivity : FlipBaseActivity() {
 
     companion object {
         private const val REFRESH_MS = 1000L
+        private const val STARTING_MS = 250L
     }
 }
 
