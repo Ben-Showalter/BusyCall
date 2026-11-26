@@ -82,6 +82,7 @@
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
+            android:theme="@style/Theme.BusyCall.Handoff"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" >
@@ -261,6 +262,11 @@
             <meta-data
                 android:name="android.telecom.IN_CALL_SERVICE_CAR_MODE_UI"
                 android:value="false" />
+            <!-- BusyCall: the app rings SIM calls itself (BaresipService.handleIncomingCall), so a
+                 blocked call is rejected before Android plays any ringtone. -->
+            <meta-data
+                android:name="android.telecom.IN_CALL_SERVICE_RINGING"
+                android:value="true" />
             <intent-filter>
                 <action android:name="android.telecom.InCallService" />
             </intent-filter>

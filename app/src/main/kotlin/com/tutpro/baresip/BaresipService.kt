@@ -2764,7 +2764,10 @@ class BaresipService: Service() {
         val callp = call.callp
 
         val callerNumber = Utils.uriUserPart(peerUri)
-        if (call !is Call.ExternalCall && shouldStartRinging(callerNumber)) startRinging()
+        // BusyCall: was `call !is Call.ExternalCall && …`. Phone (SIM) calls ring here too (the
+        // InCallService says it rings, so Android doesn't ring before a call is blocked), and a
+        // number set to silent (BusyCall's Silent switch / business hours) doesn't ring.
+        if (shouldStartRinging(callerNumber) && ringFilter?.invoke(ua.account.aor) != true) startRinging() // BusyCall
         com.busycall.app.call.CallRouter.onIncomingCall(this, callp) // BusyCall: its Incoming screen in front
 
         if (!Utils.isVisible()) {
@@ -3685,6 +3688,7 @@ class BaresipService: Service() {
         var blocked = ArrayList<Blocked>()
         // BusyCall: its own call blocking (aor, peerUri, callerName) -> block?; upstream rejects and logs.
         @Volatile var callFilter: ((String, String, String) -> Boolean)? = null
+        @Volatile var ringFilter: ((String) -> Boolean)? = null // BusyCall: aor -> ring silently?
         @Volatile var hideStatusNotification = false // BusyCall: no status notification while something else keeps the app alive
         var blockRules = mutableListOf<BlockRule>()
 

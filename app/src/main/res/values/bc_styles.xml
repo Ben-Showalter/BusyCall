@@ -15,6 +15,14 @@
         <item name="android:alertDialogTheme">@style/BcDialog</item>
     </style>
 
+    <!-- Upstream's MainActivity only hands notifications and dial requests to BusyCall's screens:
+         black and without animation, so the hand-off is invisible (no Material purple bar). -->
+    <style name="Theme.BusyCall.Handoff">
+        <item name="android:statusBarColor">@color/bc_background</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+
     <!-- Menus and confirmations: D-pad works on AlertDialog lists and buttons as they are. -->
     <style name="BcDialog" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:colorAccent">@color/bc_accent</item>
