@@ -237,10 +237,21 @@ class HomeActivity : FlipBaseActivity() {
         }
         list.submit(items)
         callsEmpty.visibility = if (state.calls.isEmpty() && state.problem == null) View.VISIBLE else View.GONE
+        showForwarded()
 
         // Deterministic starting focus (guide §2): the list, only if nothing has focus yet.
         if (items.isNotEmpty()) list.focusIfNothingFocused(currentFocus)
         else if (currentFocus == null && retry.visibility == View.VISIBLE) retry.post { retry.requestFocus() }
+    }
+
+    /** "SIM calls forwarded to …" while forwarding is confirmed on. */
+    private fun showForwarded() {
+        val line = findViewById<TextView>(R.id.bc_home_forwarded)
+        val state = com.busycall.app.numbers.forward.PrefsForwardStore.confirmed
+        val on = state != null && state.mode != com.busycall.app.numbers.forward.ForwardMode.Off
+        line.text = if (on) getString(R.string.bc_home_forwarded,
+            state!!.target.takeIf { it.isNotEmpty() }?.let { com.busycall.app.bridge.PeerName.format(it) } ?: "—") else ""
+        line.visibility = if (on) View.VISIBLE else View.GONE
     }
 
     /** OK or a tap on a row. */

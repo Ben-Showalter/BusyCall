@@ -30,6 +30,18 @@
         android:text="@string/bc_retry"
         android:visibility="gone" />
 
+    <!-- While SIM calls are forwarded (Phone (SIM) › Forward calls…), so it's never forgotten. -->
+    <TextView
+        android:id="@+id/bc_home_forwarded"
+        style="@style/BcText.Meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/bc_gutter"
+        android:paddingTop="2dp"
+        android:paddingEnd="@dimen/bc_gutter"
+        android:textColor="@color/bc_accent_soft"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/bc_home_calls_empty"
         style="@style/BcText.Meta"

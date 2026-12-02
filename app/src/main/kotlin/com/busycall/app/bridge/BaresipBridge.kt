@@ -723,6 +723,53 @@ object BaresipBridge : Bridge {
 
     override fun blockMode(numberId: String): BlockMode = BlockMode.of(Prefs.blockMode(numberId))
 
+    override fun simIsCdma(ctx: Context): Boolean =
+        (ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.phoneType == TelephonyManager.PHONE_TYPE_CDMA
+
+    override fun runCarrierCode(ctx: Context, code: String, onReply: (CarrierReply) -> Unit) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        if (ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            main.post { onReply(CarrierReply.NoPermission) }
+            return
+        }
+        val tm = ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        if (tm == null) { main.post { onReply(CarrierReply.Refused) }; return }
+        var done = false
+        fun finish(reply: CarrierReply) { if (!done) { done = true; onReply(reply) } }
+        main.postDelayed({ finish(CarrierReply.NoReply) }, 30_000L)
+        try {
+            tm.sendUssdRequest(code, object : TelephonyManager.UssdResponseCallback() {
+                override fun onReceiveUssdResponse(t: TelephonyManager, request: String, response: CharSequence) {
+                    main.post { finish(CarrierReply.Answer(response.toString())) }
+                }
+                override fun onReceiveUssdResponseFailed(t: TelephonyManager, request: String, failureCode: Int) {
+                    main.post { finish(CarrierReply.Refused) }
+                }
+            }, main)
+        } catch (e: Exception) {
+            Log.e(TAG, "Carrier code failed: ${e.javaClass.simpleName}") // never the code: it holds a number
+            main.post { finish(CarrierReply.Refused) }
+        }
+    }
+
+    override fun dialCarrierCode(activity: Activity, code: String) {
+        val uri = Uri.fromParts("tel", code, null)
+        // As the phone app, place it directly (the phone's dialer would be BusyCall's own).
+        if (isDefaultPhoneApp(activity) && activity.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                (activity.getSystemService(Context.TELECOM_SERVICE) as TelecomManager).placeCall(uri, Bundle())
+                return
+            } catch (e: Exception) {
+                Log.e(TAG, "Carrier code dial failed: ${e.javaClass.simpleName}")
+            }
+        }
+        try {
+            activity.startActivity(Intent(Intent.ACTION_DIAL, uri))
+        } catch (e: Exception) {
+            Log.e(TAG, "No dialer for carrier code: ${e.javaClass.simpleName}")
+        }
+    }
+
     override fun screenSimCall(handle: String, callerName: String): Boolean {
         val mobile = BaresipService.uas.value.firstOrNull { it.account.isMobile } ?: return false
         // The same form upstream's handleExternalCall uses for the caller's address.

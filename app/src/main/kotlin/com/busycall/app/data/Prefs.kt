@@ -17,6 +17,10 @@ object Prefs {
     private const val KEY_BLOCK_MODE = "block_mode:"
     private const val KEY_BLOCK_REASON = "block_reason:"
     private const val KEY_SILENT = "silent:"
+    private const val KEY_FORWARD = "forward_state"
+    private const val KEY_FORWARD_TARGET = "forward_target"
+    private const val KEY_FORWARD_CODES = "forward_codes"
+    private const val KEY_FORWARD_CUSTOM = "forward_custom"
     private const val KEY_HOURS = "hours:"
     const val LIST_ALLOWED = "callers_allowed"
     const val LIST_BLOCKED = "callers_blocked"
@@ -66,6 +70,26 @@ object Prefs {
     fun setSilent(aor: String, on: Boolean) {
         val p = app?.let { prefs(it) } ?: return
         p.edit().apply { if (on) putBoolean(KEY_SILENT + aor, true) else remove(KEY_SILENT + aor) }.apply()
+    }
+
+    /** Forward SIM calls: the confirmed state (ForwardState.encode), last target, code set, custom codes. */
+    fun forwardValue(which: String): String? = app?.let { prefs(it) }?.getString(forwardKey(which), null)
+
+    fun setForwardValue(which: String, value: String?) {
+        val p = app?.let { prefs(it) } ?: return
+        p.edit().apply { if (value == null) remove(forwardKey(which)) else putString(forwardKey(which), value) }.apply()
+    }
+
+    const val FORWARD_STATE = "state"
+    const val FORWARD_TARGET = "target"
+    const val FORWARD_CODES = "codes"
+    const val FORWARD_CUSTOM = "custom"
+
+    private fun forwardKey(which: String) = when (which) {
+        FORWARD_STATE -> KEY_FORWARD
+        FORWARD_TARGET -> KEY_FORWARD_TARGET
+        FORWARD_CODES -> KEY_FORWARD_CODES
+        else -> KEY_FORWARD_CUSTOM
     }
 
     /** The number's business hours, as `BusinessHours.encode()`; null = never set. */

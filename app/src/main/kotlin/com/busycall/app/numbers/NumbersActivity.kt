@@ -160,6 +160,9 @@ class NumbersActivity : FlipBaseActivity() {
             },
             RingMenus.silentItem(this, simId, refresh),
             RingMenus.hoursItem(this, simId, refresh),
+            MenuItem(getString(R.string.bc_forward_menu), getString(R.string.bc_forward_menu_sub)) {
+                startActivity(Intent(this, com.busycall.app.numbers.forward.ForwardActivity::class.java))
+            },
         ))
     }
 

@@ -191,6 +191,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.BusyCall" />
+        <activity
+            android:name="com.busycall.app.numbers.forward.ForwardActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/Theme.BusyCall" />
         <!-- BusyCall: blocks phone (SIM) calls before Android rings, while BusyCall is the dialer. -->
         <service
             android:name="com.busycall.app.call.BlockScreeningService"

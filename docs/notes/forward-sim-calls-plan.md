@@ -1,4 +1,4 @@
-# Plan: Forward SIM calls (not built yet)
+# Plan: Forward SIM calls (built 2026-12-02, not tested on a phone yet)
 
 Owner, 2026-12-02: a "Forward SIM calls" switch **under Phone (SIM)'s settings**, shown only
 **after "Get status" has confirmed** the current state, with a note on why it's useful, and it

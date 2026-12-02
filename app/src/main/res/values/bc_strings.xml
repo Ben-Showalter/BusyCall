@@ -478,4 +478,53 @@
     <string name="bc_hours_no_days">No days</string>
     <string name="bc_hours_every_day">Every day</string>
     <string name="bc_sim_menu_block">Block calls…</string>
+
+    <!-- Forward SIM calls (owner, 2026-12-02), under Phone (SIM). -->
+    <string name="bc_forward_menu">Forward calls…</string>
+    <string name="bc_forward_menu_sub">Send mobile calls through your phone system</string>
+    <string name="bc_forward_title">Forward SIM calls</string>
+    <string name="bc_forward_note">Stops robocalls: calls to your mobile number go to your VoIP number, where callers must press 1 before %1$s rings. Robocalls don\'t press 1. Also handy where cell signal is weak.</string>
+    <string name="bc_forward_get_status">Get status</string>
+    <string name="bc_forward_not_checked">Status: not checked yet</string>
+    <string name="bc_forward_working">Asking your carrier…</string>
+    <string name="bc_forward_off">Status: not forwarded</string>
+    <!-- %1$s = "(216) 555-0142". -->
+    <string name="bc_forward_always">Status: all calls go to %1$s</string>
+    <string name="bc_forward_unanswered">Status: calls you can\'t answer go to %1$s</string>
+    <string name="bc_forward_cant_report">Your carrier can\'t report forwarding. Turn it off now, so its state is known?</string>
+    <string name="bc_forward_set_off_now">Set it to Off now</string>
+    <string name="bc_forward_unclear">Couldn\'t tell from your carrier\'s answer. Try Get status again.</string>
+    <string name="bc_forward_not_accepted">Your carrier didn\'t accept that. Check the number, then try again.</string>
+    <string name="bc_forward_no_reply">No answer from your carrier. Check the signal, then try again.</string>
+    <string name="bc_forward_need_permission">The phone permission is needed to send carrier codes.</string>
+    <!-- %1$s = what the carrier said. -->
+    <string name="bc_forward_words">Carrier: %1$s</string>
+    <string name="bc_forward_mode">Forward</string>
+    <string name="bc_forward_mode_off">Off</string>
+    <string name="bc_forward_mode_always">Always</string>
+    <string name="bc_forward_mode_unanswered">When I can\'t answer</string>
+    <string name="bc_forward_mode_unanswered_sub">Busy, no answer or no signal</string>
+    <string name="bc_forward_to">To</string>
+    <string name="bc_forward_to_none">Choose a number</string>
+    <string name="bc_forward_to_title">Forward to</string>
+    <string name="bc_forward_to_hint">Your VoIP number, e.g. 2165550142</string>
+    <string name="bc_forward_bad_number">That isn\'t a phone number.</string>
+    <string name="bc_forward_ask_title">Did your carrier confirm it?</string>
+    <string name="bc_forward_worked">It worked</string>
+    <string name="bc_forward_didnt">It didn\'t</string>
+    <string name="bc_forward_ask_status">What did your carrier say?</string>
+    <string name="bc_forward_said_off">Not forwarded</string>
+    <string name="bc_forward_said_on">Forwarded</string>
+    <string name="bc_forward_codes">Carrier codes…</string>
+    <!-- %1$s = "GSM" or "CDMA": what Android says the SIM uses. -->
+    <string name="bc_forward_codes_auto">Automatic (%1$s)</string>
+    <string name="bc_forward_codes_gsm">GSM codes (*21*)</string>
+    <string name="bc_forward_codes_cdma">CDMA codes (*72)</string>
+    <string name="bc_forward_codes_custom">My carrier\'s codes…</string>
+    <string name="bc_forward_custom_always">Forward always (N = the number)</string>
+    <string name="bc_forward_custom_off">Turn off</string>
+    <string name="bc_forward_custom_status">Status check (if your carrier has one)</string>
+    <string name="bc_forward_custom_bad">The forward code needs an N where the number goes.</string>
+    <!-- Home, above the call log, while forwarding is on. %1$s = "(216) 555-0142". -->
+    <string name="bc_home_forwarded">SIM calls forwarded to %1$s</string>
 </resources>

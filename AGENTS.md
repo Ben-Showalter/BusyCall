@@ -224,6 +224,11 @@ The full key table is `PLAN.md §3.1`. In code:
   usual). No exceptions. The rule is `bridge/RingRule` (pure, tested); upstream asks through
   its `ringFilter` hook before `startRinging()` (UPSTREAM.md). Upstream rings SIM calls too
   (`IN_CALL_SERVICE_RINGING`), so a blocked SIM call never rings.
+- **Forward SIM calls** (owner, 2026-12-02), under Phone (SIM): carrier codes for any carrier
+  (GSM/CDMA from Android's phone type, or the owner's own), sent with `sendUssdRequest`, or the
+  dialer when refused. **The switch never shows a state that isn't confirmed** by the carrier
+  (or the owner after the dialer). Logic in `numbers/forward/ForwardViewModel` (pure, tested).
+  Never log the codes: they hold a phone number.
 - **Emergency numbers** (owner, 2026-11-20) go out on the phone network, never through
   Call from… or ★. Only with **no cell service at all** do they go out over a connected VoIP
   number, at once, with "Tell them where you are" on screen. The rule is
