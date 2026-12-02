@@ -1,29 +1,28 @@
 # Plan: Forward SIM calls (not built yet)
 
-Owner, 2026-12-02: a "Forward SIM calls" switch, **under Phone (SIM)'s settings**, that only
-appears **after "Get status" has confirmed** what the carrier has set, with a note on why it's
-useful.
+Owner, 2026-12-02: a "Forward SIM calls" switch **under Phone (SIM)'s settings**, shown only
+**after "Get status" has confirmed** the current state, with a note on why it's useful, and it
+must **work with any carrier**.
 
 ## Where
-Numbers › **Phone (SIM)** › its menu (with Block calls…, Silence calls, Business hours…) gets
-**Forward calls…**, which opens a small screen, **Forward SIM calls**:
+Numbers › **Phone (SIM)** › its menu (Block calls…, Silence calls, Business hours…) gets
+**Forward calls…**, a small screen:
 
 ```
 ┌ Forward SIM calls ─────────────┐
-│ Send calls to your mobile      │  ← the note
+│ Sends calls to your mobile     │  ← the note
 │ number to a VoIP number, so    │
 │ they ring BusyCall over Wi-Fi  │
 │ or data, with call screening   │
-│ and business hours. Useful     │
-│ where cell signal is weak, or  │
-│ to keep one number for work.   │
+│ and business hours. Handy where│
+│ cell signal is weak.           │
 │                                │
 │ [ Get status ]                 │
 │ Status: not checked yet        │
 └──────────────────────── Options ┘
 ```
 
-After **Get status** has an answer from the carrier, the rest appears:
+Once the status is confirmed, the rest appears:
 
 ```
 │ Status: Not forwarded          │
@@ -31,36 +30,57 @@ After **Get status** has an answer from the carrier, the rest appears:
 │ To: Office · (216) 555-0142 ▸  │  a BusyCall number with an outside number, or typed
 ```
 
-- The switch and "To" stay **hidden until the status is confirmed**; after any change BusyCall
-  checks again and shows the carrier's answer ("Forwarded to (216) 555-0142").
-- "When I can't answer" = busy, no answer and unreachable (GSM `*004*number#`).
-- Home shows "SIM calls forwarded to …" while it's on, so it's never forgotten.
+- The switch and "To" stay **hidden until the status is confirmed**. Every change is
+  confirmed the same way before the screen shows it.
+- Home shows "SIM calls forwarded to …" while it's on.
 
-## How (no backend change)
-- Android 9 has no public API to change forwarding, but `TelephonyManager.sendUssdRequest()`
-  (API 26) runs the carrier codes **in the background and returns the carrier's answer as
-  text**, so BusyCall can confirm both the status and each change:
-  - Get status: `*#21#` (always) and `*#61#`/`*#62#`/`*#67#` (the conditional ones).
-  - Always: `*21*number#` / off `#21#`. When I can't answer: `*004*number#` / off `##004#`.
-- Needs `CALL_PHONE`, which BusyCall already asks for when "Use for phone (SIM) calls" is
-  turned on; without it, the screen asks for it first.
-- The carrier's answer text differs by carrier and language: BusyCall reads it loosely
-  ("not forwarded", "disabled", a phone number → forwarded to it, "registration successful"),
-  and always shows the carrier's own words under the status.
-- **Verizon and other CDMA-style carriers** use `*72number` / `*73` and **can't report the
-  status**. There, Get status says so in plain words and the switch shows only after the owner
-  confirms "I've checked: it's on / off" (carrier codes picked from the SIM, changeable in the
-  screen). Open question: confirm which carrier the E4810 is on.
-- Errors (no signal, carrier refused, no answer in 30 s): plain words and **Retry**.
+## Any carrier: how the status gets confirmed
+Carriers differ in two ways: which codes they use, and whether they can *report* forwarding.
+BusyCall handles both without per-carrier code:
 
-## Code
-- `numbers/ForwardActivity` (new screen) + `ForwardViewModel` (pure: codes per carrier type,
-  parse the carrier's answer, which rows to show).
-- `Bridge.runCarrierCode(code, callback)` wrapping `sendUssdRequest` (bridge is Android-facing).
-- Strings, UX-SPEC (Phone (SIM) menu, the new screen), unit tests for codes and parsing with
-  real sample answers (from the owner's phone).
+1. **Which codes.** Android says what kind of network the SIM is on
+   (`TelephonyManager.phoneType`):
+   - **GSM** (AT&T, T-Mobile and most of the world): `*21*number#` always, `*004*number#` when
+     I can't answer (busy, no answer, no signal), `##002#` all off, status `*#21#`, `*#61#`,
+     `*#62#`, `*#67#`.
+   - **CDMA** (Verizon, US Cellular and similar): `*72number` always, `*71number` when I can't
+     answer, `*73` off.
+   - **Other codes:** Options › "Carrier codes…" lets anyone type their carrier's codes, for
+     the rare carrier that differs.
+2. **Confirming the status.** BusyCall runs the codes in the background with
+   `TelephonyManager.sendUssdRequest()` (Android 8+), which hands back the carrier's answer as
+   text, so nothing has to be read off the screen:
+   - **Carrier can report it** (GSM): Get status asks, and shows the answer ("Not forwarded",
+     "Forwarded to (216) 555-0142"), with the carrier's own words underneath. The switch then
+     appears.
+   - **Carrier can't report it** (CDMA, or a carrier that refuses the status code): Get status
+     says so and offers **"Set it to Off now"**. BusyCall sends the Off code and waits for the
+     carrier's OK, so the state is **known**: Off. The switch then appears, and from there on
+     every change is sent and acknowledged, so BusyCall always knows the state.
+   - **Carrier refuses background codes entirely:** BusyCall opens the phone's dialer with the
+     code filled in. You press CALL, the carrier shows its own result, and you tap "It worked"
+     or "It didn't". Slower, but it works on any phone and any carrier.
+3. **Reading the answer.** Carrier answers differ in wording and language, so BusyCall reads
+   them loosely: "not / disabled / deactivated" → Off, "registered / activated / successful"
+   → done, any phone number → forwarded to it. Anything unclear is shown word for word with
+   "Couldn't tell. Try Get status again", and the switch stays hidden.
+4. **Errors** (no signal, carrier refused, no answer in 30 s): plain words and **Retry**.
 
-## Verification (owner, E4810)
-- Get status shows the carrier's answer; the switch appears only then.
+Needs the phone permission (`CALL_PHONE`). BusyCall already has it when "Use for phone (SIM)
+calls" is on; otherwise the screen asks once.
+
+## Code (BusyCall only, no backend change)
+- `numbers/ForwardActivity` (new screen) and `ForwardViewModel` (pure: code sets per network
+  type and custom codes, reading carrier answers, which rows show, what's confirmed).
+- `Bridge.runCarrierCode(code) → answer | refused | no answer`, wrapping `sendUssdRequest`;
+  the dialer fallback through the existing ACTION_DIAL path.
+- Prefs: last confirmed state and target, the custom codes. Home's forwarded line.
+- Unit tests: codes for each type, sample carrier answers (GSM English and Spanish, CDMA
+  acknowledgments, refusals), the "switch only after confirmed" rule.
+- UX-SPEC (Phone (SIM) menu, the new screen), AGENTS §6.
+
+## Verification (owner, E4810 on its carrier)
+- Get status: either the carrier's answer, or the "can't report — set to Off now?" path; the
+  switch appears only after one of them.
 - Always → a call to the mobile number rings BusyCall; Off → it rings the SIM again.
-- Home shows the "forwarded" line while it's on.
+- Home shows the forwarded line while it's on.
