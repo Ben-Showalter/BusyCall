@@ -186,6 +186,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.BusyCall" />
+        <activity
+            android:name="com.busycall.app.blocking.BlockedDetailsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/Theme.BusyCall" />
         <!-- BusyCall: END during a call, and staying alive with no status notification (keys/EndKeyService). -->
         <service
             android:name="com.busycall.app.keys.EndKeyService"

@@ -342,13 +342,16 @@
     <string name="bc_reason_blocked">Blocked</string>
     <string name="bc_menu_blocked">Blocked calls</string>
     <string name="bc_blocked_title">Blocked calls</string>
-    <string name="bc_blocked_footer">OK: unblock or call back</string>
+    <string name="bc_blocked_footer">OK: details · CALL: call back</string>
     <string name="bc_blocked_empty">No blocked calls.</string>
     <!-- A blocked call. %1$s why, %2$s "to Office", %3$s when. -->
     <string name="bc_blocked_line">%1$s · %2$s · %3$s</string>
     <!-- A blocked call with where the number is from. %1$s why, %2$s "Ohio", %3$s "to Office", %4$s when. -->
     <string name="bc_blocked_line_place">%1$s · %2$s · %3$s · %4$s</string>
     <string name="bc_blocked_unblock">Unblock</string>
+    <string name="bc_blocked_details_title">Blocked call</string>
+    <!-- Blocked details, the line under the number. %1$s = "Spam · Ohio · to Office · 9:42". -->
+    <string name="bc_blocked_details_line">Blocked: %1$s</string>
     <string name="bc_blocked_unblock_sub">This caller always rings from now on</string>
     <string name="bc_blocked_unblocked">Unblocked. Calls from this number will ring.</string>
     <string name="bc_calllog_block">Block this number</string>

@@ -30,6 +30,12 @@ class BlockedViewModel(
 
     fun delete(row: BlockedRow) = bridge.deleteBlocked(row.item)
 
+    /** One blocked call again, by its caller and time (Blocked details); null once it's gone. */
+    fun find(peerUri: String, timeMillis: Long): BlockedRow? = rows().firstOrNull { it.item.peerUri == peerUri && it.item.timeMillis == timeMillis }
+
+    /** Call back, from the number it was to (AGENTS §6). Returns the (fromId, dial) pair. */
+    fun callBackTarget(row: BlockedRow): Pair<String, String> = row.item.numberId to row.item.peerUri
+
     companion object {
         const val LIMIT = 200
     }

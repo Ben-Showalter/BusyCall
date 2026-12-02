@@ -161,6 +161,8 @@ data class BlockedUi(
     val reason: BlockReason?,
     /** Where the caller's number is from ("Ohio"), when it's a phone number. */
     val place: Place? = null,
+    /** True when the number is one of the phone's contacts. */
+    val inContacts: Boolean = false,
 )
 
 /** Call park on Asterisk-based systems (Grandstream UCM included); a per-number setting. */

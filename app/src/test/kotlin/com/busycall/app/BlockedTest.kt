@@ -27,4 +27,16 @@ class BlockedTest {
         assertTrue(vm.rows().isEmpty())
         assertTrue(BlockedViewModel(FakeBridge(running = false)).rows().isEmpty())
     }
+
+    @Test fun `blocked details find their call and call back from the number it was to`() {
+        val now = 1_700_000_000_000L
+        val bridge = FakeBridge()
+        val a = BlockedUi("sip:104@pbx", "Office", "tel:5550001111", "(555) 000-1111", now - 120_000, BlockReason.Spam)
+        bridge.blockedList.add(a)
+        val vm = BlockedViewModel(bridge, now = { now }, zone = { ZoneId.of("UTC") })
+        val row = vm.find("tel:5550001111", now - 120_000)!!
+        assertEquals("sip:104@pbx" to "tel:5550001111", vm.callBackTarget(row))
+        vm.delete(row)
+        assertEquals(null, vm.find("tel:5550001111", now - 120_000))
+    }
 }

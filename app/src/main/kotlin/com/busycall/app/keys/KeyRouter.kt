@@ -56,6 +56,26 @@ object KeyRouter {
     // its scan code still tells it apart from Clear, which also sends BACK (guide docs/keys.md).
     const val SCAN_KEY_END = 107
 
+    /**
+     * True when the phone has real number keys. `Configuration.keyboard == KEYBOARD_12KEY` alone
+     * isn't reliable (the Kyocera E4810 kept its white soft-key bar, so it apparently doesn't
+     * report it): also look for a physical (non-virtual) input device with 0–9, CALL or the D-pad
+     * centre. Touch phones only have the virtual keyboard device.
+     */
+    fun hasNumberKeys(configKeyboard: Int): Boolean {
+        if (configKeyboard == android.content.res.Configuration.KEYBOARD_12KEY) return true
+        return try {
+            android.view.InputDevice.getDeviceIds().any { id ->
+                val device = android.view.InputDevice.getDevice(id) ?: return@any false
+                if (device.isVirtual) return@any false
+                if (device.sources and android.view.InputDevice.SOURCE_KEYBOARD != android.view.InputDevice.SOURCE_KEYBOARD) return@any false
+                device.hasKeys(KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_5, KeyEvent.KEYCODE_9).all { it }
+            }
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     fun route(keyCode: Int, scanCode: Int): LogicalKey = if (scanCode == SCAN_KEY_END) LogicalKey.End else when (keyCode) {
         in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> LogicalKey.Digit('0' + (keyCode - KeyEvent.KEYCODE_0))
         in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->

@@ -38,7 +38,13 @@ object SystemBars {
      * number keys hide the bar. On a touch-only phone it's the only Back button.
      */
     fun isKeypadPhone(activity: Activity): Boolean =
-        activity.resources.configuration.keyboard == android.content.res.Configuration.KEYBOARD_12KEY
+        keypad ?: com.busycall.app.keys.KeyRouter.hasNumberKeys(activity.resources.configuration.keyboard).also {
+            keypad = it
+            android.util.Log.i("BusyCall", "Keypad phone: $it (config keyboard ${activity.resources.configuration.keyboard})")
+        }
+
+    // Checked once per process: the keys don't change.
+    @Volatile private var keypad: Boolean? = null
 
     @Suppress("DEPRECATION")
     private const val LEGACY_FLAGS =

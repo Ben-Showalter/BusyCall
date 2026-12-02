@@ -1,11 +1,8 @@
 package com.busycall.app.calllog
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.ContactsContract
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -16,8 +13,6 @@ import com.busycall.app.bridge.PeerName
 import com.busycall.app.bridge.RecentUi
 import com.busycall.app.call.Calling
 import com.busycall.app.ui.FlipBaseActivity
-import com.busycall.app.ui.MenuItem
-import com.busycall.app.ui.Menus
 import com.busycall.app.ui.PlaceMapView
 import com.busycall.app.ui.RowTone
 import com.busycall.app.ui.Rows
@@ -120,8 +115,8 @@ class CallDetailsActivity : FlipBaseActivity() {
 
     private fun perform(action: DetailAction, r: RecentUi) {
         when (action) {
-            DetailAction.AddToContacts -> addToContacts(r)
-            DetailAction.OpenContact -> openContact(r)
+            DetailAction.AddToContacts -> ContactActions.addToContacts(this, r.peerUri)
+            DetailAction.OpenContact -> ContactActions.openContact(this, r.peerUri)
             DetailAction.Block -> {
                 viewModel.block(r)
                 Toast.makeText(this, R.string.bc_calllog_blocked, Toast.LENGTH_LONG).show()
@@ -130,47 +125,6 @@ class CallDetailsActivity : FlipBaseActivity() {
                 viewModel.delete(r)
                 finish()
             }
-        }
-    }
-
-    /** New contact, or add the number to an existing one: both in Android's own contacts app. */
-    private fun addToContacts(r: RecentUi) {
-        if (!Bridges.current.hasContactsPermission(this)) {
-            Toast.makeText(this, R.string.bc_contacts_off, Toast.LENGTH_LONG).show()
-            return
-        }
-        val number = viewModel.contactNumber(r)
-        Menus.show(
-            this, getString(R.string.bc_details_add_contact),
-            listOf(
-                MenuItem(getString(R.string.bc_details_new_contact)) {
-                    launch(Intent(ContactsContract.Intents.Insert.ACTION)
-                        .setType(ContactsContract.RawContacts.CONTENT_TYPE)
-                        .putExtra(ContactsContract.Intents.Insert.PHONE, number))
-                },
-                MenuItem(getString(R.string.bc_details_existing_contact)) {
-                    launch(Intent(Intent.ACTION_INSERT_OR_EDIT)
-                        .setType(ContactsContract.Contacts.CONTENT_ITEM_TYPE)
-                        .putExtra(ContactsContract.Intents.Insert.PHONE, number))
-                },
-            ),
-        )
-    }
-
-    private fun openContact(r: RecentUi) {
-        val uri = Bridges.current.contactUri(this, r.peerUri)
-        if (uri == null) {
-            Toast.makeText(this, R.string.bc_details_no_contact, Toast.LENGTH_LONG).show()
-            return
-        }
-        launch(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
-    }
-
-    private fun launch(intent: Intent) {
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.bc_details_no_contacts_app, Toast.LENGTH_LONG).show()
         }
     }
 

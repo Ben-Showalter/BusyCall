@@ -747,6 +747,7 @@ object BaresipBridge : Bridge {
                 timeMillis = b.timeStamp,
                 reason = BlockReason.of(Prefs.blockReason(CallFilter.keyOf(b.peerUri))),
                 place = placeOf(b.peerUri),
+                inContacts = PeerName.phoneNumber(b.peerUri)?.let { PeerName.matchKey(it) in contactIndex() } ?: false,
             )
         }
     }
