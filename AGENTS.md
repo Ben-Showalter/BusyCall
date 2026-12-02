@@ -225,8 +225,10 @@ The full key table is `PLAN.md §3.1`. In code:
   its `ringFilter` hook before `startRinging()` (UPSTREAM.md). Upstream rings SIM calls too
   (`IN_CALL_SERVICE_RINGING`), so a blocked SIM call never rings.
 - **Forward SIM calls** (owner, 2026-12-02), under Phone (SIM): carrier codes for any carrier
-  (GSM/CDMA from Android's phone type, or the owner's own), sent with `sendUssdRequest`, or the
-  dialer when refused. **The switch never shows a state that isn't confirmed** by the carrier
+  (GSM, or the `*72` family for CDMA phones **and Verizon-style SIMs by MCC-MNC**, since Verizon
+  phones now report GSM; or the owner's own), sent with `sendUssdRequest`, or the dialer when
+  refused (`*72` codes always go through the dialer). A carrier that doesn't answer the status
+  question gets "Turn it off now" as the known starting point. **The switch never shows a state that isn't confirmed** by the carrier
   (or the owner after the dialer). Logic in `numbers/forward/ForwardViewModel` (pure, tested).
   Never log the codes: they hold a phone number.
 - **Emergency numbers** (owner, 2026-11-20) go out on the phone network, never through

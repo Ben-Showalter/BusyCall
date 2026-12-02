@@ -93,6 +93,8 @@ class FakeBridge(
     val carrierReplies = mutableMapOf<String, com.busycall.app.bridge.CarrierReply>()
     val carrierCodesSent = mutableListOf<String>()
     override fun simIsCdma(ctx: android.content.Context) = cdma
+    var simOp: String? = null
+    override fun simOperator(ctx: android.content.Context) = simOp
     override fun runCarrierCode(ctx: android.content.Context, code: String, onReply: (com.busycall.app.bridge.CarrierReply) -> Unit) {
         carrierCodesSent.add(code)
         onReply(carrierReplies[code] ?: com.busycall.app.bridge.CarrierReply.Refused)

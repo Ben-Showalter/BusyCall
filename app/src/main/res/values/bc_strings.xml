@@ -491,7 +491,7 @@
     <!-- %1$s = "(216) 555-0142". -->
     <string name="bc_forward_always">Status: all calls go to %1$s</string>
     <string name="bc_forward_unanswered">Status: calls you can\'t answer go to %1$s</string>
-    <string name="bc_forward_cant_report">Your carrier can\'t report forwarding. Turn it off now, so its state is known?</string>
+    <string name="bc_forward_cant_report">Your carrier didn\'t report forwarding. Turn it off now, so its state is known?</string>
     <string name="bc_forward_set_off_now">Set it to Off now</string>
     <string name="bc_forward_unclear">Couldn\'t tell from your carrier\'s answer. Try Get status again.</string>
     <string name="bc_forward_not_accepted">Your carrier didn\'t accept that. Check the number, then try again.</string>
@@ -519,7 +519,7 @@
     <!-- %1$s = "GSM" or "CDMA": what Android says the SIM uses. -->
     <string name="bc_forward_codes_auto">Automatic (%1$s)</string>
     <string name="bc_forward_codes_gsm">GSM codes (*21*)</string>
-    <string name="bc_forward_codes_cdma">CDMA codes (*72)</string>
+    <string name="bc_forward_codes_cdma">Verizon-style codes (*72)</string>
     <string name="bc_forward_codes_custom">My carrier\'s codes…</string>
     <string name="bc_forward_custom_always">Forward always (N = the number)</string>
     <string name="bc_forward_custom_off">Turn off</string>

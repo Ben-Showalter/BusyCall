@@ -45,6 +45,7 @@ class ForwardActivity : FlipBaseActivity() {
         viewModel = ForwardViewModel(
             PrefsForwardStore,
             simIsCdma = bridge.simIsCdma(this),
+            simOperator = bridge.simOperator(this),
             runCode = { code, onReply -> bridge.runCarrierCode(this, code, onReply) },
             dial = { code ->
                 askOnResume = true
@@ -187,7 +188,7 @@ class ForwardActivity : FlipBaseActivity() {
 
     /** Options › Carrier codes…: automatic from the SIM, GSM, CDMA, or the carrier's own. */
     private fun chooseCodes() {
-        val detected = if (Bridges.current.simIsCdma(this)) "CDMA" else "GSM"
+        val detected = getString(if (viewModel.detected == CodeSet.Cdma) R.string.bc_forward_codes_cdma else R.string.bc_forward_codes_gsm)
         Menus.show(this, getString(R.string.bc_forward_codes), listOf(
             MenuItem(getString(R.string.bc_forward_codes_auto, detected)) { PrefsForwardStore.codeSet = null; reset() },
             MenuItem(getString(R.string.bc_forward_codes_gsm)) { viewModel.useCodes(CodeSet.Gsm); render() },

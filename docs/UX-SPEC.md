@@ -58,7 +58,8 @@ Home **is** the call log (owner, 2026-11-20); there is no separate Call log scre
   robocalls: callers must press 1 on the phone system's IVR before BusyCall rings), **Get
   status**, the status line and the carrier's own words. **Forward** (Off · Always · When I
   can't answer) and **To** appear only once the state is known: the carrier reported it, or
-  (carriers that can't report) "Turn it off now" was acknowledged. Every change shows only once
+  (carriers that can't report, or don't answer: Verizon, picked from the SIM even though the
+  phone says GSM) "Turn it off now" was acknowledged. Every change shows only once
   the carrier accepts it. Codes run in the background; if the carrier won't, the phone's
   dialer runs them and BusyCall asks "Did your carrier confirm it?". Options: Carrier codes…
   (Automatic GSM/CDMA from the SIM · GSM · CDMA · My carrier's codes…). Home shows "SIM calls

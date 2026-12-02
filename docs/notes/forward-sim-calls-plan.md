@@ -91,3 +91,10 @@ calls" is on; otherwise the screen asks once.
   switch appears only after one of them.
 - Always → a call to the mobile number rings BusyCall; Off → it rings the SIM again.
 - Home shows the forwarded line while it's on.
+
+## Found on the E4810 (Verizon), 2026-12-02
+Get status said "No answer from your carrier": Verizon shut down CDMA, so the phone reports GSM
+and BusyCall sent `*#21#`, which Verizon doesn't answer. Now Verizon-style SIMs (by MCC-MNC)
+get the `*72` codes, those are always dialed (they're real calls), and any carrier that
+doesn't answer the status question gets "Turn it off now" as the known starting point.
+

@@ -66,6 +66,29 @@ data class CarrierCodes(
     }
 }
 
+/**
+ * Carriers that use the `*72` family of codes and can't report forwarding, by the SIM's
+ * MCC-MNC (MVNOs share their host's codes). Needed because Verizon shut down CDMA: its phones
+ * now report the GSM phone type, yet only take `*72` / `*71` / `*73`. Data, like the area codes.
+ */
+object StarCodeCarriers {
+    private val exact = setOf(
+        // Verizon
+        "310004", "310005", "310006", "310010", "310012", "310013", "310590", "310890", "310910",
+        "311012", "311110", "311390",
+        // US Cellular
+        "311220",
+    )
+    private val ranges = listOf(311270..311289, 311480..311489, 311580..311588) // Verizon, Verizon, US Cellular
+
+    fun usesStar72(simOperator: String?): Boolean {
+        val op = simOperator?.trim().orEmpty()
+        if (op in exact) return true
+        val n = op.toIntOrNull() ?: return false
+        return op.length == 6 && ranges.any { n in it }
+    }
+}
+
 /** What a carrier's reply says, read loosely (carriers word it differently, in any language). */
 sealed class CarrierReading {
     object NotForwarded : CarrierReading()

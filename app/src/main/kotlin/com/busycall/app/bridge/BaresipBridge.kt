@@ -726,6 +726,9 @@ object BaresipBridge : Bridge {
     override fun simIsCdma(ctx: Context): Boolean =
         (ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.phoneType == TelephonyManager.PHONE_TYPE_CDMA
 
+    override fun simOperator(ctx: Context): String? =
+        (ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simOperator?.takeIf { it.isNotBlank() }
+
     override fun runCarrierCode(ctx: Context, code: String, onReply: (CarrierReply) -> Unit) {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         if (ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
@@ -736,7 +739,7 @@ object BaresipBridge : Bridge {
         if (tm == null) { main.post { onReply(CarrierReply.Refused) }; return }
         var done = false
         fun finish(reply: CarrierReply) { if (!done) { done = true; onReply(reply) } }
-        main.postDelayed({ finish(CarrierReply.NoReply) }, 30_000L)
+        main.postDelayed({ finish(CarrierReply.NoReply) }, 15_000L)
         try {
             tm.sendUssdRequest(code, object : TelephonyManager.UssdResponseCallback() {
                 override fun onReceiveUssdResponse(t: TelephonyManager, request: String, response: CharSequence) {

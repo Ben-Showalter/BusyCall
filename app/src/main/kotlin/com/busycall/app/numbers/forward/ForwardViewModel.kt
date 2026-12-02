@@ -41,6 +41,8 @@ sealed class ForwardStatus {
 class ForwardViewModel(
     private val store: ForwardStore,
     private val simIsCdma: Boolean,
+    /** The SIM's MCC-MNC (Verizon-style carriers use `*72` even on a GSM-type phone). */
+    private val simOperator: String?,
     private val runCode: (String, (CarrierReply) -> Unit) -> Unit,
     private val dial: (String) -> Unit,
 ) {
@@ -51,7 +53,12 @@ class ForwardViewModel(
     var carrierWords: String? = null
         private set
 
-    val codeSet: CodeSet get() = store.codeSet ?: if (simIsCdma) CodeSet.Cdma else CodeSet.Gsm
+    /** What Automatic picks: CDMA-style codes for a CDMA phone or a `*72` carrier, else GSM. */
+    val detected: CodeSet get() = if (simIsCdma || StarCodeCarriers.usesStar72(simOperator)) CodeSet.Cdma else CodeSet.Gsm
+    val codeSet: CodeSet get() = store.codeSet ?: detected
+
+    /** `*72`-style codes are real calls to the carrier: dialed directly, never sent in the background. */
+    private val dialsDirectly: Boolean get() = codeSet == CodeSet.Cdma
     val codes: CarrierCodes get() = CarrierCodes.of(codeSet, store.custom)
     val target: String? get() = store.target
 
@@ -87,7 +94,9 @@ class ForwardViewModel(
                         settle(Forwarding.statusFrom(always, null), onChange)
                     }
                 }
-                else -> fallback(reply, c.statusAlways, null, onChange)
+                CarrierReply.NoPermission -> { status = ForwardStatus.NeedsPermission; onChange() }
+                // No answer or refused: this carrier doesn't report it. Offer the known starting point.
+                else -> { status = ForwardStatus.CantReport; onChange() }
             }
         }
     }
@@ -98,6 +107,12 @@ class ForwardViewModel(
         val code = if (mode == ForwardMode.Off) codes.off else number?.let { codes.codeFor(mode, it) }
         if (code == null) return
         val wanted = ForwardState(mode, if (mode == ForwardMode.Off) "" else number.orEmpty())
+        if (dialsDirectly) {
+            dial(code)
+            status = ForwardStatus.AskWhatHappened(wanted)
+            onChange()
+            return
+        }
         status = ForwardStatus.Working
         onChange()
         runCode(code) { reply ->
@@ -153,7 +168,8 @@ class ForwardViewModel(
     }
 
     private fun settle(state: ForwardState?, onChange: () -> Unit) {
-        if (state != null) confirm(state) else status = ForwardStatus.Unclear
+        // An answer BusyCall can't read: treat it like a carrier that doesn't report.
+        if (state != null) confirm(state) else status = ForwardStatus.CantReport
         onChange()
     }
 

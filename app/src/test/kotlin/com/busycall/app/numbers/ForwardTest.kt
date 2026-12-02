@@ -26,8 +26,8 @@ class ForwardTest {
         override var custom: CarrierCodes? = null
     }
 
-    private fun vm(store: ForwardStore = MemStore(), cdma: Boolean = false, replies: Map<String, CarrierReply>, dialed: MutableList<String> = mutableListOf(), sent: MutableList<String> = mutableListOf()) =
-        ForwardViewModel(store, cdma, { code, cb -> sent.add(code); cb(replies[code] ?: CarrierReply.Refused) }, { dialed.add(it) })
+    private fun vm(store: ForwardStore = MemStore(), cdma: Boolean = false, replies: Map<String, CarrierReply>, dialed: MutableList<String> = mutableListOf(), sent: MutableList<String> = mutableListOf(), op: String? = "310260") =
+        ForwardViewModel(store, cdma, op, { code, cb -> sent.add(code); cb(replies[code] ?: CarrierReply.Refused) }, { dialed.add(it) })
 
     @Test fun `codes for each kind of network`() {
         assertEquals("*21*2165550142#", CarrierCodes.GSM.codeFor(ForwardMode.Always, "2165550142"))
@@ -62,11 +62,43 @@ class ForwardTest {
         assertTrue(v.showSwitch)
     }
 
-    @Test fun `an unclear answer keeps the switch hidden`() {
-        val v = vm(replies = mapOf("*#21#" to CarrierReply.Answer("Please wait")))
+    @Test fun `an unclear, refused or unanswered status offers turning it off, switch hidden`() {
+        for (reply in listOf(CarrierReply.Answer("Please wait"), CarrierReply.Refused, CarrierReply.NoReply)) {
+            val v = vm(replies = mapOf("*#21#" to reply))
+            v.getStatus {}
+            assertEquals(ForwardStatus.CantReport, v.status)
+            assertFalse(v.showSwitch)
+        }
+    }
+
+    @Test fun `a Verizon SIM gets star-72 codes even on a GSM-type phone, dialed directly`() {
+        val sent = mutableListOf<String>()
+        val dialed = mutableListOf<String>()
+        val store = MemStore()
+        val v = vm(store, cdma = false, replies = emptyMap(), dialed = dialed, sent = sent, op = "311480")
+        assertEquals(CodeSet.Cdma, v.codeSet)
         v.getStatus {}
-        assertEquals(ForwardStatus.Unclear, v.status)
-        assertFalse(v.showSwitch)
+        assertEquals(ForwardStatus.CantReport, v.status)
+        assertTrue(sent.isEmpty()) // no status code to ask
+        v.setOffNow {}
+        assertEquals(listOf("*73"), dialed)
+        assertTrue(sent.isEmpty()) // never in the background
+        v.dialerResult(worked = true) {}
+        assertTrue(v.showSwitch)
+        assertTrue(v.setTarget("2165550142"))
+        v.setMode(ForwardMode.Always) {}
+        assertEquals("*722165550142", dialed.last())
+        v.dialerResult(worked = true) {}
+        assertEquals(ForwardState(ForwardMode.Always, "2165550142"), store.confirmed)
+    }
+
+    @Test fun `carrier table and manual override`() {
+        assertTrue(com.busycall.app.numbers.forward.StarCodeCarriers.usesStar72("311480"))
+        assertTrue(com.busycall.app.numbers.forward.StarCodeCarriers.usesStar72("310004"))
+        assertFalse(com.busycall.app.numbers.forward.StarCodeCarriers.usesStar72("310410")) // AT&T
+        assertFalse(com.busycall.app.numbers.forward.StarCodeCarriers.usesStar72(null))
+        val store = MemStore().apply { codeSet = CodeSet.Gsm }
+        assertEquals(CodeSet.Gsm, vm(store, replies = emptyMap(), op = "311480").codeSet)
     }
 
     @Test fun `a cdma carrier can't report, so Off is set and acknowledged through the dialer`() {
@@ -106,9 +138,8 @@ class ForwardTest {
         assertEquals(ForwardState(ForwardMode.Off), store.confirmed)
     }
 
-    @Test fun `no permission and no reply say so`() {
+    @Test fun `no permission says so and a bad number is refused`() {
         assertEquals(ForwardStatus.NeedsPermission, vm(replies = mapOf("*#21#" to CarrierReply.NoPermission)).apply { getStatus {} }.status)
-        assertEquals(ForwardStatus.NoReply, vm(replies = mapOf("*#21#" to CarrierReply.NoReply)).apply { getStatus {} }.status)
         assertFalse(vm(replies = emptyMap()).setTarget("12"))
     }
 }
