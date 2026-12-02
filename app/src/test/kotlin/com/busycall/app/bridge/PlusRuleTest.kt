@@ -40,7 +40,7 @@ class PlusRuleTest {
     @Test fun `contacts are asked once, after the service is up, then switched on`() {
         val bridge = FakeBridge(running = false)
         bridge.contactsAreOn = false
-        val vm = HomeViewModel(bridge)
+        val vm = HomeViewModel(bridge, loader = { it.run() })
         assertEquals(ContactsStep.Wait, vm.contactsStep(asked = false, hasPermission = false))
         bridge.running = true
         assertEquals(ContactsStep.Ask, vm.contactsStep(asked = false, hasPermission = false))

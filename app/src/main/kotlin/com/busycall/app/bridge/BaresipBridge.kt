@@ -858,6 +858,7 @@ object BaresipBridge : Bridge {
     @Volatile private var indexedContacts: Any? = null
     @Volatile private var contactIndexCache: Map<String, String> = emptyMap()
 
+    @Synchronized // Home reads the log on a background thread too
     private fun contactIndex(): Map<String, String> {
         val current = BaresipService.contacts
         if (current !== indexedContacts) {

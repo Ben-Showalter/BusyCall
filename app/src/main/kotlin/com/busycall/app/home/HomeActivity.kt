@@ -79,6 +79,8 @@ class HomeActivity : FlipBaseActivity() {
         message = findViewById(R.id.bc_home_message)
         retry = findViewById(R.id.bc_home_retry)
         callsEmpty = findViewById(R.id.bc_home_calls_empty)
+        // A fresh call log was read in the background: show it.
+        viewModel.onLogLoaded = { handler.post { if (resumed) { handler.removeCallbacks(tick); tick.run() } } }
         list = RowList(
             findViewById(R.id.bc_home_list),
             listOf(R.layout.bc_row, R.layout.bc_call_row),

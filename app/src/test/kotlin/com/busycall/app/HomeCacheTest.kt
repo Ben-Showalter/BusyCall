@@ -35,7 +35,7 @@ class HomeCacheTest {
 
     @Test fun `while starting Home shows the cached log, then the live one`() {
         val bridge = FakeBridge(running = false, recents = mutableListOf(calls[1]))
-        val vm = HomeViewModel(bridge)
+        val vm = HomeViewModel(bridge, loader = { it.run() })
         vm.startupLog = calls
         val starting = vm.state()
         assertEquals(HomeProblem.Starting, starting.problem)

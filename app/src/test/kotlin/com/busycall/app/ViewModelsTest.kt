@@ -52,7 +52,7 @@ class ViewModelsTest {
         val incoming = missed.copy(peerName = "Anna", missed = false)
         val outgoing = missed.copy(peerName = "Desk", direction = CallDirection.Out, missed = false)
         val bridge = FakeBridge(numbers = mutableListOf(office, school), recents = mutableListOf(missed, incoming, outgoing))
-        val vm = HomeViewModel(bridge, now = { now }, zone = { zone })
+        val vm = HomeViewModel(bridge, now = { now }, zone = { zone }, loader = { it.run() })
         val state = vm.state()
         assertNull(state.problem)
         assertEquals(listOf("School"), state.trouble.map { it.label })
@@ -68,12 +68,30 @@ class ViewModelsTest {
     @Test fun `home re-reads the call log only when it changed`() {
         val call = RecentUi("Mom", "sip:5550142@pbx", "Home", "sip:5550142@pbx", CallDirection.In, false, 1_000L)
         val bridge = FakeBridge(numbers = mutableListOf(office), recents = mutableListOf(call))
-        val vm = HomeViewModel(bridge)
+        val vm = HomeViewModel(bridge, loader = { it.run() })
         repeat(5) { vm.state() } // the 1 s tick
         assertEquals(1, bridge.recentsReads)
         bridge.recents.add(call.copy(peerName = "Anna"))
         assertEquals(2, vm.state().calls.size)
         assertEquals(2, bridge.recentsReads)
+    }
+
+    @Test fun `a new Home screen reuses the log read before, and loads a changed one in the background`() {
+        val call = RecentUi("Mom", "sip:5550142@pbx", "Home", "sip:5550142@pbx", CallDirection.In, false, 1_000L)
+        val bridge = FakeBridge(numbers = mutableListOf(office), recents = mutableListOf(call))
+        HomeViewModel(bridge, loader = { it.run() }).state()
+        val reads = bridge.recentsReads
+        val pending = mutableListOf<Runnable>()
+        val second = HomeViewModel(bridge, loader = { pending.add(it) })
+        assertEquals(1, second.state().calls.size) // instant, from memory
+        assertEquals(reads, bridge.recentsReads)
+        bridge.recents.add(call.copy(peerName = "Anna"))
+        assertEquals(1, second.state().calls.size) // the old one until the background read finishes
+        var loaded = false
+        second.onLogLoaded = { loaded = true }
+        pending.single().run()
+        assertTrue(loaded)
+        assertEquals(2, second.state().calls.size)
     }
 
     @Test fun `home with every number connected shows no number rows, and with none offers to add one`() {
