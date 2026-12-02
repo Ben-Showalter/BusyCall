@@ -224,13 +224,14 @@ The full key table is `PLAN.md §3.1`. In code:
   usual). No exceptions. The rule is `bridge/RingRule` (pure, tested); upstream asks through
   its `ringFilter` hook before `startRinging()` (UPSTREAM.md). Upstream rings SIM calls too
   (`IN_CALL_SERVICE_RINGING`), so a blocked SIM call never rings.
-- **Forward SIM calls** (owner, 2026-12-02), under Phone (SIM): carrier codes for any carrier
-  (GSM, or the `*72` family for CDMA phones **and Verizon-style SIMs by MCC-MNC**, since Verizon
-  phones now report GSM; or the owner's own), sent with `sendUssdRequest`, or the dialer when
-  refused (`*72` codes always go through the dialer). A carrier that doesn't answer the status
-  question gets "Turn it off now" as the known starting point. **The switch never shows a state that isn't confirmed** by the carrier
-  (or the owner after the dialer). Logic in `numbers/forward/ForwardViewModel` (pure, tested).
-  Never log the codes: they hold a phone number.
+- **Forward SIM calls** (owner, 2026-12-02), under Phone (SIM): **the owner picks the carrier;
+  never detect it** (Verizon · AT&T · T-Mobile · US Cellular · Another carrier… with typed
+  codes; resellers listed under their network). GSM codes go out with `sendUssdRequest`
+  (the dialer when refused); Verizon/US Cellular `*72` codes are always dialed. A carrier that
+  doesn't answer the status question gets "Turn it off now" as the known starting point.
+  **The switch never shows a state that isn't confirmed** by the carrier (or the owner after
+  the dialer). Logic in `numbers/forward/ForwardViewModel` (pure, tested). Never log the codes:
+  they hold a phone number.
 - **Emergency numbers** (owner, 2026-11-20) go out on the phone network, never through
   Call from… or ★. Only with **no cell service at all** do they go out over a connected VoIP
   number, at once, with "Tell them where you are" on screen. The rule is

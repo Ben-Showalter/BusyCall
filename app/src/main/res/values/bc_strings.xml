@@ -515,12 +515,20 @@
     <string name="bc_forward_ask_status">What did your carrier say?</string>
     <string name="bc_forward_said_off">Not forwarded</string>
     <string name="bc_forward_said_on">Forwarded</string>
-    <string name="bc_forward_codes">Carrier codes…</string>
-    <!-- %1$s = "GSM" or "CDMA": what Android says the SIM uses. -->
-    <string name="bc_forward_codes_auto">Automatic (%1$s)</string>
-    <string name="bc_forward_codes_gsm">GSM codes (*21*)</string>
-    <string name="bc_forward_codes_cdma">Verizon-style codes (*72)</string>
-    <string name="bc_forward_codes_custom">My carrier\'s codes…</string>
+    <string name="bc_forward_carrier">Carrier</string>
+    <string name="bc_forward_carrier_none">Choose your carrier</string>
+    <string name="bc_forward_carrier_title">Which carrier is your SIM on?</string>
+    <string name="bc_forward_need_carrier">Choose your carrier first.</string>
+    <string name="bc_carrier_verizon">Verizon</string>
+    <string name="bc_carrier_verizon_sub">Also Visible, US Mobile Warp, Straight Talk or Total on Verizon (*72)</string>
+    <string name="bc_carrier_att">AT&amp;T</string>
+    <string name="bc_carrier_att_sub">Also Cricket, Consumer Cellular, US Mobile Dark Star (*21*)</string>
+    <string name="bc_carrier_tmobile">T-Mobile</string>
+    <string name="bc_carrier_tmobile_sub">Also Metro, Mint, Google Fi, US Mobile Light Speed (**21*)</string>
+    <string name="bc_carrier_uscellular">US Cellular</string>
+    <string name="bc_carrier_uscellular_sub">*72</string>
+    <string name="bc_carrier_custom">Another carrier…</string>
+    <string name="bc_carrier_custom_sub">Type your carrier\'s forwarding codes</string>
     <string name="bc_forward_custom_always">Forward always (N = the number)</string>
     <string name="bc_forward_custom_off">Turn off</string>
     <string name="bc_forward_custom_status">Status check (if your carrier has one)</string>

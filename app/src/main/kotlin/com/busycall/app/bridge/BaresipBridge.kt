@@ -723,12 +723,6 @@ object BaresipBridge : Bridge {
 
     override fun blockMode(numberId: String): BlockMode = BlockMode.of(Prefs.blockMode(numberId))
 
-    override fun simIsCdma(ctx: Context): Boolean =
-        (ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.phoneType == TelephonyManager.PHONE_TYPE_CDMA
-
-    override fun simOperator(ctx: Context): String? =
-        (ctx.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simOperator?.takeIf { it.isNotBlank() }
-
     override fun runCarrierCode(ctx: Context, code: String, onReply: (CarrierReply) -> Unit) {
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         if (ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {

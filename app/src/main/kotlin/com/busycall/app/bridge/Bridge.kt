@@ -363,12 +363,6 @@ interface Bridge {
 
     // ---- Forward SIM calls (owner, 2026-12-02) ----
 
-    /** True when the SIM's network is CDMA-style (Verizon codes), from Android's phone type. */
-    fun simIsCdma(ctx: android.content.Context): Boolean
-
-    /** The SIM's operator code (MCC-MNC, e.g. "311480"), or null. */
-    fun simOperator(ctx: android.content.Context): String?
-
     /** Sends a carrier code (`*#21#`, `*21*N#`…) in the background; [onReply] runs on the main thread. */
     fun runCarrierCode(ctx: android.content.Context, code: String, onReply: (CarrierReply) -> Unit)
 

@@ -1,16 +1,24 @@
 package com.busycall.app.numbers.forward
 
-/** Which family of carrier codes the SIM's network uses (Android's phone type). */
-enum class CodeSet(val key: String) {
-    /** AT&T, T-Mobile and most of the world: `*21*number#`, status `*#21#`. */
-    Gsm("gsm"),
-    /** Verizon, US Cellular and similar: `*72number`, `*73`. No status code. */
-    Cdma("cdma"),
-    /** Typed by the owner (Options › Carrier codes…). */
+/**
+ * The owner's carrier, chosen by hand (owner, 2026-12-02: never detected). Resellers use their
+ * network's codes: Visible, US Mobile Warp, Straight Talk/Total on Verizon → Verizon;
+ * Cricket, Consumer Cellular, US Mobile Dark Star → AT&T; Metro, Mint, Google Fi,
+ * US Mobile Light Speed → T-Mobile.
+ */
+enum class Carrier(val key: String) {
+    Verizon("verizon"),
+    Att("att"),
+    TMobile("tmobile"),
+    UsCellular("uscellular"),
+    /** Typed by the owner. */
     Custom("custom");
 
+    /** `*72`-family codes are real calls to the carrier: dialed, never sent in the background. */
+    val dialsCodes: Boolean get() = this == Verizon || this == UsCellular
+
     companion object {
-        fun of(key: String?): CodeSet? = values().firstOrNull { it.key == key }
+        fun of(key: String?): Carrier? = values().firstOrNull { it.key == key }
     }
 }
 
@@ -49,8 +57,12 @@ data class CarrierCodes(
     fun encode(): String = listOf(always, unanswered.orEmpty(), off, statusAlways.orEmpty(), statusUnanswered.orEmpty()).joinToString("|")
 
     companion object {
-        val GSM = CarrierCodes("*21*N#", "*004*N#", "##002#", "*#21#", "*#61#")
-        val CDMA = CarrierCodes("*72N", "*71N", "*73", null, null)
+        /** AT&T and most GSM carriers. */
+        val ATT = CarrierCodes("*21*N#", "*004*N#", "##002#", "*#21#", "*#61#")
+        /** T-Mobile registers and turns on with the double star. */
+        val TMOBILE = CarrierCodes("**21*N#", "**004*N#", "##002#", "*#21#", "*#61#")
+        /** Verizon and US Cellular: no status code. */
+        val STAR72 = CarrierCodes("*72N", "*71N", "*73", null, null)
 
         fun decode(text: String?): CarrierCodes? {
             val f = text?.split('|') ?: return null
@@ -58,34 +70,12 @@ data class CarrierCodes(
             return CarrierCodes(f[0], f[1].ifBlank { null }, f[2], f[3].ifBlank { null }, f[4].ifBlank { null })
         }
 
-        fun of(set: CodeSet, custom: CarrierCodes?): CarrierCodes = when (set) {
-            CodeSet.Gsm -> GSM
-            CodeSet.Cdma -> CDMA
-            CodeSet.Custom -> custom ?: GSM
+        fun of(carrier: Carrier, custom: CarrierCodes?): CarrierCodes = when (carrier) {
+            Carrier.Verizon, Carrier.UsCellular -> STAR72
+            Carrier.Att -> ATT
+            Carrier.TMobile -> TMOBILE
+            Carrier.Custom -> custom ?: ATT
         }
-    }
-}
-
-/**
- * Carriers that use the `*72` family of codes and can't report forwarding, by the SIM's
- * MCC-MNC (MVNOs share their host's codes). Needed because Verizon shut down CDMA: its phones
- * now report the GSM phone type, yet only take `*72` / `*71` / `*73`. Data, like the area codes.
- */
-object StarCodeCarriers {
-    private val exact = setOf(
-        // Verizon
-        "310004", "310005", "310006", "310010", "310012", "310013", "310590", "310890", "310910",
-        "311012", "311110", "311390",
-        // US Cellular
-        "311220",
-    )
-    private val ranges = listOf(311270..311289, 311480..311489, 311580..311588) // Verizon, Verizon, US Cellular
-
-    fun usesStar72(simOperator: String?): Boolean {
-        val op = simOperator?.trim().orEmpty()
-        if (op in exact) return true
-        val n = op.toIntOrNull() ?: return false
-        return op.length == 6 && ranges.any { n in it }
     }
 }
 

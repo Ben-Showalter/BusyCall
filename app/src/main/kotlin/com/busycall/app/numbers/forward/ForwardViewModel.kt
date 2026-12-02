@@ -6,7 +6,7 @@ import com.busycall.app.bridge.CarrierReply
 interface ForwardStore {
     var confirmed: ForwardState?
     var target: String?
-    var codeSet: CodeSet?
+    var carrier: Carrier?
     var custom: CarrierCodes?
 }
 
@@ -24,6 +24,8 @@ sealed class ForwardStatus {
     object NotAccepted : ForwardStatus()
     /** No answer in time; Retry. */
     object NoReply : ForwardStatus()
+    /** Choose your carrier first (it's never guessed). */
+    object NeedsCarrier : ForwardStatus()
     /** The phone permission is needed first. */
     object NeedsPermission : ForwardStatus()
     /** The code went out through the dialer: ask the owner what the carrier said. */
@@ -34,15 +36,12 @@ sealed class ForwardStatus {
  * Forward SIM calls (owner, 2026-12-02): so a phone-system "press 1" IVR can stop robocalls to
  * the mobile number. The switch shows only once the state is **known** — the carrier reported
  * it, or BusyCall set it and the carrier (or the owner, after the dialer) confirmed it.
- * Works with any carrier: GSM or CDMA codes from the phone type, or custom codes; codes run in
+ * Works with any carrier: the owner picks the carrier (never detected), or types its codes; codes run in
  * the background, or through the dialer when the carrier won't. Pure: the carrier is reached
  * through [runCode] and [dial].
  */
 class ForwardViewModel(
     private val store: ForwardStore,
-    private val simIsCdma: Boolean,
-    /** The SIM's MCC-MNC (Verizon-style carriers use `*72` even on a GSM-type phone). */
-    private val simOperator: String?,
     private val runCode: (String, (CarrierReply) -> Unit) -> Unit,
     private val dial: (String) -> Unit,
 ) {
@@ -53,13 +52,10 @@ class ForwardViewModel(
     var carrierWords: String? = null
         private set
 
-    /** What Automatic picks: CDMA-style codes for a CDMA phone or a `*72` carrier, else GSM. */
-    val detected: CodeSet get() = if (simIsCdma || StarCodeCarriers.usesStar72(simOperator)) CodeSet.Cdma else CodeSet.Gsm
-    val codeSet: CodeSet get() = store.codeSet ?: detected
-
-    /** `*72`-style codes are real calls to the carrier: dialed directly, never sent in the background. */
-    private val dialsDirectly: Boolean get() = codeSet == CodeSet.Cdma
-    val codes: CarrierCodes get() = CarrierCodes.of(codeSet, store.custom)
+    /** The carrier the owner chose; null until chosen (nothing is detected). */
+    val carrier: Carrier? get() = store.carrier
+    val codes: CarrierCodes get() = CarrierCodes.of(store.carrier ?: Carrier.Att, store.custom)
+    private val dialsDirectly: Boolean get() = store.carrier?.dialsCodes == true
     val target: String? get() = store.target
 
     /** The Forward / To rows show only when the state is known. */
@@ -71,6 +67,11 @@ class ForwardViewModel(
     )
 
     fun getStatus(onChange: () -> Unit) {
+        if (store.carrier == null) {
+            status = ForwardStatus.NeedsCarrier
+            onChange()
+            return
+        }
         val c = codes
         if (!c.canReport) {
             status = ForwardStatus.CantReport
@@ -105,7 +106,7 @@ class ForwardViewModel(
     fun setMode(mode: ForwardMode, onChange: () -> Unit) {
         val number = store.target
         val code = if (mode == ForwardMode.Off) codes.off else number?.let { codes.codeFor(mode, it) }
-        if (code == null) return
+        if (code == null || store.carrier == null) return
         val wanted = ForwardState(mode, if (mode == ForwardMode.Off) "" else number.orEmpty())
         if (dialsDirectly) {
             dial(code)
@@ -153,8 +154,8 @@ class ForwardViewModel(
         onChange()
     }
 
-    fun useCodes(set: CodeSet, custom: CarrierCodes? = null) {
-        store.codeSet = set
+    fun chooseCarrier(carrier: Carrier, custom: CarrierCodes? = null) {
+        store.carrier = carrier
         if (custom != null) store.custom = custom
         // Other codes: what was known may not hold, check again.
         store.confirmed = null

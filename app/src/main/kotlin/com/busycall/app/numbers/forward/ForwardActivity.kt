@@ -44,8 +44,6 @@ class ForwardActivity : FlipBaseActivity() {
         val bridge = Bridges.current
         viewModel = ForwardViewModel(
             PrefsForwardStore,
-            simIsCdma = bridge.simIsCdma(this),
-            simOperator = bridge.simOperator(this),
             runCode = { code, onReply -> bridge.runCarrierCode(this, code, onReply) },
             dial = { code ->
                 askOnResume = true
@@ -69,10 +67,6 @@ class ForwardActivity : FlipBaseActivity() {
         }
     }
 
-    override fun optionsItems(): List<MenuItem> = listOf(
-        MenuItem(getString(R.string.bc_forward_codes)) { chooseCodes() },
-    )
-
     private fun render() {
         val status = viewModel.status
         statusText.text = when (status) {
@@ -88,6 +82,7 @@ class ForwardActivity : FlipBaseActivity() {
             ForwardStatus.NotAccepted -> getString(R.string.bc_forward_not_accepted)
             ForwardStatus.NoReply -> getString(R.string.bc_forward_no_reply)
             ForwardStatus.NeedsPermission -> getString(R.string.bc_forward_need_permission)
+            ForwardStatus.NeedsCarrier -> getString(R.string.bc_forward_need_carrier)
             is ForwardStatus.AskWhatHappened -> getString(R.string.bc_forward_working)
         }
         Rows.tone(statusText, when (status) {
@@ -99,15 +94,21 @@ class ForwardActivity : FlipBaseActivity() {
         words.visibility = if (said.isNullOrBlank()) View.GONE else View.VISIBLE
 
         if (status == ForwardStatus.NeedsPermission) requestPermissions(arrayOf(Manifest.permission.CALL_PHONE), PHONE_REQUEST)
+        if (status == ForwardStatus.NeedsCarrier) chooseCarrier()
 
         // Forward and To only once the state is known (owner, 2026-12-02).
-        val items = when {
+        val items = listOf(Row.Carrier) + when {
             viewModel.showSwitch -> listOf(Row.Mode, Row.To)
             status == ForwardStatus.CantReport -> listOf(Row.SetOffNow)
             else -> emptyList()
         }
         Rows.fill(rows, items) { row, title, subtitle, _, item ->
             when (item) {
+                Row.Carrier -> {
+                    Rows.setText(title, getString(R.string.bc_forward_carrier))
+                    Rows.setText(subtitle, viewModel.carrier?.let(::carrierName) ?: getString(R.string.bc_forward_carrier_none))
+                    row.setOnClickListener { chooseCarrier() }
+                }
                 Row.Mode -> {
                     Rows.setText(title, getString(R.string.bc_forward_mode))
                     Rows.setText(subtitle, modeName((status as ForwardStatus.Known).state.mode))
@@ -128,7 +129,7 @@ class ForwardActivity : FlipBaseActivity() {
         }
     }
 
-    private enum class Row { Mode, To, SetOffNow }
+    private enum class Row { Carrier, Mode, To, SetOffNow }
 
     private fun shown(number: String): String = if (number.isEmpty()) "—" else PeerName.format(number)
 
@@ -186,20 +187,24 @@ class ForwardActivity : FlipBaseActivity() {
         }
     }
 
-    /** Options › Carrier codes…: automatic from the SIM, GSM, CDMA, or the carrier's own. */
-    private fun chooseCodes() {
-        val detected = getString(if (viewModel.detected == CodeSet.Cdma) R.string.bc_forward_codes_cdma else R.string.bc_forward_codes_gsm)
-        Menus.show(this, getString(R.string.bc_forward_codes), listOf(
-            MenuItem(getString(R.string.bc_forward_codes_auto, detected)) { PrefsForwardStore.codeSet = null; reset() },
-            MenuItem(getString(R.string.bc_forward_codes_gsm)) { viewModel.useCodes(CodeSet.Gsm); render() },
-            MenuItem(getString(R.string.bc_forward_codes_cdma)) { viewModel.useCodes(CodeSet.Cdma); render() },
-            MenuItem(getString(R.string.bc_forward_codes_custom)) { askCustomCodes() },
-        ))
-    }
+    private fun carrierName(carrier: Carrier): String = getString(when (carrier) {
+        Carrier.Verizon -> R.string.bc_carrier_verizon
+        Carrier.Att -> R.string.bc_carrier_att
+        Carrier.TMobile -> R.string.bc_carrier_tmobile
+        Carrier.UsCellular -> R.string.bc_carrier_uscellular
+        Carrier.Custom -> R.string.bc_carrier_custom
+    })
 
-    private fun reset() {
-        PrefsForwardStore.confirmed = null
-        recreate()
+    /** The owner says which carrier the SIM is on (owner, 2026-12-02: never detected). */
+    private fun chooseCarrier() {
+        fun item(c: Carrier, sub: Int) = MenuItem(carrierName(c), getString(sub)) { viewModel.chooseCarrier(c); render() }
+        Menus.show(this, getString(R.string.bc_forward_carrier_title), listOf(
+            item(Carrier.Verizon, R.string.bc_carrier_verizon_sub),
+            item(Carrier.Att, R.string.bc_carrier_att_sub),
+            item(Carrier.TMobile, R.string.bc_carrier_tmobile_sub),
+            item(Carrier.UsCellular, R.string.bc_carrier_uscellular_sub),
+            MenuItem(carrierName(Carrier.Custom), getString(R.string.bc_carrier_custom_sub)) { askCustomCodes() },
+        ))
     }
 
     private fun askCustomCodes() {
@@ -217,12 +222,12 @@ class ForwardActivity : FlipBaseActivity() {
             addView(always); addView(off); addView(status)
         }
         AlertDialog.Builder(this, R.style.BcDialog)
-            .setTitle(R.string.bc_forward_codes_custom)
+            .setTitle(R.string.bc_carrier_custom)
             .setView(box)
             .setPositiveButton(R.string.bc_ok) { _, _ ->
                 val codes = CarrierCodes.decode(listOf(always.text, "", off.text, status.text, "").joinToString("|"))
                 if (codes == null) Toast.makeText(this, R.string.bc_forward_custom_bad, Toast.LENGTH_LONG).show()
-                else { viewModel.useCodes(CodeSet.Custom, codes); render() }
+                else { viewModel.chooseCarrier(Carrier.Custom, codes); render() }
             }
             .setNegativeButton(R.string.bc_cancel, null)
             .show()
@@ -248,8 +253,8 @@ object PrefsForwardStore : ForwardStore {
     override var target: String?
         get() = Prefs.forwardValue(Prefs.FORWARD_TARGET)
         set(v) = Prefs.setForwardValue(Prefs.FORWARD_TARGET, v)
-    override var codeSet: CodeSet?
-        get() = CodeSet.of(Prefs.forwardValue(Prefs.FORWARD_CODES))
+    override var carrier: Carrier?
+        get() = Carrier.of(Prefs.forwardValue(Prefs.FORWARD_CODES))
         set(v) = Prefs.setForwardValue(Prefs.FORWARD_CODES, v?.key)
     override var custom: CarrierCodes?
         get() = CarrierCodes.decode(Prefs.forwardValue(Prefs.FORWARD_CUSTOM))

@@ -89,12 +89,8 @@ class FakeBridge(
     override fun setBusinessHours(numberId: String, hours: com.busycall.app.bridge.BusinessHours) { this.hours[numberId] = hours }
     override fun ringsSilently(numberId: String) = com.busycall.app.bridge.RingRule.silent(silent(numberId), businessHours(numberId), now)
     override fun screenSimCall(handle: String, callerName: String) = false
-    var cdma = false
     val carrierReplies = mutableMapOf<String, com.busycall.app.bridge.CarrierReply>()
     val carrierCodesSent = mutableListOf<String>()
-    override fun simIsCdma(ctx: android.content.Context) = cdma
-    var simOp: String? = null
-    override fun simOperator(ctx: android.content.Context) = simOp
     override fun runCarrierCode(ctx: android.content.Context, code: String, onReply: (com.busycall.app.bridge.CarrierReply) -> Unit) {
         carrierCodesSent.add(code)
         onReply(carrierReplies[code] ?: com.busycall.app.bridge.CarrierReply.Refused)
