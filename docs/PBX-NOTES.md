@@ -66,3 +66,20 @@ setting. Grandstream UCM: Extension › (Features) Call Forward Busy, or voicema
 While BusyCall is the phone's dialer, it rings SIM calls itself (so blocked calls never ring),
 with the app's ringtone, the same as VoIP calls. Silent numbers and business hours apply to SIM
 calls too.
+
+## Press 1 to connect (stops robocalls; works for forwarded SIM calls too)
+An IVR (interactive voice response) answers first and only rings you after the caller presses 1.
+Robocalls almost never do. Grandstream UCM (names vary a little by firmware):
+1. **Prompt:** PBX Settings › Voice Prompt › Custom Prompt: record or upload "To reach
+   <name>, press 1." (a short WAV).
+2. **IVR:** Call Features › IVR › Add: Welcome prompt = that prompt; **Key 1** → your
+   extension; **Timeout** (about 5 s) and **Invalid** → Hang up (or your voicemail, if you'd
+   rather real callers who don't press 1 can leave a message); Repeat prompt 1–2 times.
+3. **Route the number to it:** Extension/Trunk › Inbound Routes › the DID's route →
+   Destination = that IVR. Optionally only outside business hours, with a time condition.
+4. **Mobile calls:** forward the SIM's calls to that DID (carrier code, or BusyCall's planned
+   Forward SIM calls). Caller ID usually comes through, so contacts still show by name.
+
+Notes: callers are billed from the moment the IVR answers; check that 911 is never routed
+through it (it isn't: 911 is dialled out, not in).
+

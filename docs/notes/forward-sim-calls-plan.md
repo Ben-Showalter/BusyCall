@@ -4,18 +4,25 @@ Owner, 2026-12-02: a "Forward SIM calls" switch **under Phone (SIM)'s settings**
 **after "Get status" has confirmed** the current state, with a note on why it's useful, and it
 must **work with any carrier**.
 
+**The main reason (owner):** stop robocalls to the mobile number. Android doesn't let an app
+answer a SIM call and ask the caller to press 1, but a phone system can: forward the SIM calls
+to a VoIP number that lands on an **IVR** (interactive voice response, the "press 1 to be
+connected" menu) on the UCM. Real callers press 1 and BusyCall rings; robocalls don't, and stop
+there. Setting up that IVR is in `docs/PBX-NOTES.md` ("Press 1 to connect").
+
 ## Where
 Numbers › **Phone (SIM)** › its menu (Block calls…, Silence calls, Business hours…) gets
 **Forward calls…**, a small screen:
 
 ```
 ┌ Forward SIM calls ─────────────┐
-│ Sends calls to your mobile     │  ← the note
-│ number to a VoIP number, so    │
-│ they ring BusyCall over Wi-Fi  │
-│ or data, with call screening   │
-│ and business hours. Handy where│
-│ cell signal is weak.           │
+│ Stops robocalls: calls to your │  ← the note
+│ mobile number go to your VoIP  │
+│ number, where callers must     │
+│ press 1 before BusyCall rings. │
+│ Robocalls don't press 1. Also  │
+│ works over Wi-Fi where signal  │
+│ is weak.                       │
 │                                │
 │ [ Get status ]                 │
 │ Status: not checked yet        │
