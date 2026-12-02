@@ -88,6 +88,7 @@ class FakeBridge(
     override fun businessHours(numberId: String) = hours[numberId] ?: com.busycall.app.bridge.BusinessHours()
     override fun setBusinessHours(numberId: String, hours: com.busycall.app.bridge.BusinessHours) { this.hours[numberId] = hours }
     override fun ringsSilently(numberId: String) = com.busycall.app.bridge.RingRule.silent(silent(numberId), businessHours(numberId), now)
+    override fun screenSimCall(handle: String, callerName: String) = false
     override fun blockMode(numberId: String) = blockModes[numberId] ?: com.busycall.app.bridge.BlockMode.Off
     override fun setBlockMode(numberId: String, mode: com.busycall.app.bridge.BlockMode) { blockModes[numberId] = mode }
     override fun blockedCalls(limit: Int) = blockedList.take(limit)

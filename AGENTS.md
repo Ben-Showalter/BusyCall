@@ -369,6 +369,9 @@ Test on a 240×320 mdpi emulator with touch off, then on the real phone (guide c
 - **Silent failures.** Every failure gets plain words and Retry.
 - **Writing your own call rejection.** Blocking decisions are BusyCall's (`bridge/CallFilter`);
   rejecting and logging the call is upstream's, through the `callFilter` hook (UPSTREAM.md).
+  The one exception: phone (SIM) calls are also screened by Android's own
+  `CallScreeningService` (`call/BlockScreeningService`, same `CallFilter` decision), so a blocked
+  SIM call is rejected before Android rings; the bridge then logs it with upstream's `Blocked`.
 
 ## 14. When you're unsure
 

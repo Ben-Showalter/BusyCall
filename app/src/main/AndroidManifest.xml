@@ -191,6 +191,16 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.BusyCall" />
+        <!-- BusyCall: blocks phone (SIM) calls before Android rings, while BusyCall is the dialer. -->
+        <service
+            android:name="com.busycall.app.call.BlockScreeningService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <!-- BusyCall: END during a call, and staying alive with no status notification (keys/EndKeyService). -->
         <service
             android:name="com.busycall.app.keys.EndKeyService"

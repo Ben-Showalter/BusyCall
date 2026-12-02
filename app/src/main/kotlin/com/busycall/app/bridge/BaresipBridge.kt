@@ -723,6 +723,18 @@ object BaresipBridge : Bridge {
 
     override fun blockMode(numberId: String): BlockMode = BlockMode.of(Prefs.blockMode(numberId))
 
+    override fun screenSimCall(handle: String, callerName: String): Boolean {
+        val mobile = BaresipService.uas.value.firstOrNull { it.account.isMobile } ?: return false
+        // The same form upstream's handleExternalCall uses for the caller's address.
+        val peerUri = Utils.uriUnescape(handle.ifEmpty { return false })
+        if (!filterCall(mobile.account.aor, peerUri, callerName)) return false
+        // Android rejects it now, so upstream never sees it: log it as upstream does.
+        if (mobile.account.callHistory) {
+            Blocked(aor = mobile.account.aor, peerUri = peerUri, request = "invite", timeStamp = System.currentTimeMillis()).add()
+        }
+        return true
+    }
+
     override fun silent(numberId: String): Boolean = Prefs.silent(numberId)
     override fun setSilent(numberId: String, on: Boolean) = Prefs.setSilent(numberId, on)
     override fun businessHours(numberId: String): BusinessHours = BusinessHours.decode(Prefs.hours(numberId))

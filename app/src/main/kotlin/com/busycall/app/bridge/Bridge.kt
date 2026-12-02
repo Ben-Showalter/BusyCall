@@ -343,6 +343,13 @@ interface Bridge {
     fun setBlockMode(numberId: String, mode: BlockMode)
     /** Blocked calls, newest first. */
     fun blockedCalls(limit: Int): List<BlockedUi>
+    /**
+     * A phone (SIM) call about to ring (BusyCall's CallScreeningService): true = block it.
+     * Same decision as the callFilter hook; a blocked call is logged in Blocked calls.
+     * False when SIM calls don't run through BusyCall.
+     */
+    fun screenSimCall(handle: String, callerName: String): Boolean
+
     /** Always let this caller ring (and forget it was blocked). */
     fun allowCaller(peerUri: String)
     /** Always block this caller. */
