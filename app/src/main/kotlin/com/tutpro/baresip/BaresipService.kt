@@ -161,6 +161,7 @@ class BaresipService: Service() {
     @SuppressLint("WakelockTimeout")
     override fun onCreate() {
         super.onCreate()
+        BaresipApp.awaitLibrary() // BusyCall: the library now loads in the background
 
         Log.i(TAG, "BaresipService onCreate")
         instance = this

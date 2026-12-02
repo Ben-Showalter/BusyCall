@@ -19,10 +19,20 @@ class BaresipApp : Application() {
 
         if (!BaresipService.libraryLoaded) {
             Log.i(TAG, "Loading baresip library")
-            System.loadLibrary("baresip")
-            BaresipService.libraryLoaded = true
+            // BusyCall: load it off the main thread so the first screen isn't held up; the
+            // service waits for it (awaitLibrary) before any native call.
+            libraryThread = Thread { // BusyCall
+                System.loadLibrary("baresip")
+                BaresipService.libraryLoaded = true
+            }.also { it.start() } // BusyCall
         }
     }
+
+    companion object { // BusyCall
+        @Volatile private var libraryThread: Thread? = null // BusyCall
+        /** Blocks until the native library is loaded (BusyCall: it loads in the background). */
+        @JvmStatic fun awaitLibrary() { libraryThread?.join() } // BusyCall
+    } // BusyCall
 
     private fun isImeDeadObjectException(throwable: Throwable): Boolean {
         var cause: Throwable? = throwable
